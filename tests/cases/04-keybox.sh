@@ -49,6 +49,7 @@ tc_keybox_summary() {
 register_test "04/keybox-未安装时只读仍成功" tc_keybox_missing
 tc_keybox_missing() {
     require_lx
+    require_builtin_keybox
     simulate_root kernelsu
     lx_ok "keybox(未安装)" keybox
     assert_section "keybox" keybox "$LXOUT"

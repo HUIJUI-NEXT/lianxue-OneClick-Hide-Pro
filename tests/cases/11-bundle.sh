@@ -72,6 +72,7 @@ tc_shellcheck() {
 # ---------------------------------------------------------------------------
 register_test "11/cores.ini与zip一致" tc_cores_ini
 tc_cores_ini() {
+    require_bundle
     _ini="$LXPRO/module/data/cores.ini"
     assert_file "data/cores.ini（bundledVersion 数据源）" "$_ini"
     grep -Ev '^[[:space:]]*(#|$)' "$_ini" > "$WORK/cores.lines"
@@ -140,6 +141,7 @@ tc_detector_ini() {
 # ---------------------------------------------------------------------------
 register_test "11/内置keybox" tc_builtin_keybox
 tc_builtin_keybox() {
+    require_builtin_keybox
     _f="$LXPRO/module/data/keybox-default.xml"
     assert_file "data/keybox-default.xml" "$_f"
     _size=$(stat -c '%s' "$_f")
@@ -154,6 +156,7 @@ tc_builtin_keybox() {
 # ---------------------------------------------------------------------------
 register_test "11/zips完整性" tc_zips_integrity
 tc_zips_integrity() {
+    require_bundle
     for _name in zygisk_next hma_oss lsposed ohmykeymint; do
         _zip="$LXPRO/module/zips/${_name}.zip"
         assert_file "zips/${_name}.zip" "$_zip"
