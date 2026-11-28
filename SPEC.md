@@ -1,10 +1,10 @@
-# 一键隐藏 Pro v2.0 — 开发规格（Single Source of Truth）
+# 一键隐藏 Pro v2.1 fix — 开发规格（Single Source of Truth）
 
 > 本文件是模块核心、WebUI、测试三条线的唯一契约。凡与本文件冲突的实现，以本文件为准；需要变更契约时先改本文件并在群里说明。
 
 ## 1. 目标
 
-把用户给的「一键隐藏」骨架（`index.html` v2.1）升级为 **一键隐藏 Pro v2.0**：
+把用户给的「一键隐藏」骨架（`index.html` v2.1）升级为 **一键隐藏 Pro v2.1 fix**：
 一个 KernelSU / Magisk / APatch 通用的一体化隐藏模块，内置并一键部署 4 个核心组件：
 
 | 组件 | 模块 id | 内置 zip | 作用 |
@@ -56,8 +56,8 @@
 ```
 id=oneclick_hide
 name=一键隐藏 Pro
-version=v2.0 Pro
-versionCode=20000
+version=v2.1 fix
+versionCode=20100
 author=LianXue
 description=一键部署 Zygisk Next / HMA-OSS / LSPosed / OhMyKeymint；应用列表隐藏 · keybox · Root 痕迹加固 · 可视化控制台
 ```
@@ -354,7 +354,7 @@ com.chunqiunativecheck|春秋 Native Check|Native|内置检测包
 
 ## 10. 交付物
 
-1. `package/一键隐藏Pro-v2.0.zip`（刷入包）+ `package/SHA256SUMS`。
+1. `package/一键隐藏Pro-v2.1-fix.zip`（刷入包）+ `package/SHA256SUMS`。
 2. 预览：`module/webroot/index.html?demo=1` 可直接浏览器打开（说明在 docs/）。
 3. `docs/使用说明.md`（安装 4 步、功能说明、FAQ、风险与免责声明）。
 4. `docs/CHANGELOG.md`（v2.0 Pro 相对 v2.1 的改动清单）。

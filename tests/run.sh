@@ -1,5 +1,5 @@
 #!/bin/sh
-# 一键隐藏 Pro v2.0 — 契约测试入口（SPEC §9）
+# 一键隐藏 Pro v2.1 fix — 契约测试入口（SPEC §9）
 #
 # 用法：
 #   tests/run.sh               # 跑全部用例；有 FAIL 则退出码非 0
@@ -139,7 +139,7 @@ fi
 # ---------- 汇总 ----------
 printf '\n'
 printf '==================================================\n'
-printf '  一键隐藏 Pro v2.0 · 契约测试汇总\n'
+printf '  一键隐藏 Pro v2.1 fix · 契约测试汇总\n'
 printf '  PASS=%s  FAIL=%s  SKIP=%s  (共 %s)\n' "$PASS" "$FAIL" "$SKIP" "$MATCHED"
 printf '  核心脚本：%s\n' "$LX_SH"
 if [ -f "$LX_SH" ]; then

@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# 一键隐藏 Pro v2.0 - 主命令入口
+# 一键隐藏 Pro v2.1 fix - 主命令入口
 # 用法：sh bin/lx.sh <command> [args...]
 # 详见 docs 或约定文件 SPEC.md 第 5 节。
 
@@ -124,7 +124,7 @@ c_env() {
   lx_kv arch "$(lx_getprop ro.product.cpu.abi)"
   lx_kv device "$(lx_getprop ro.product.device)"
   lx_kv model "$(lx_getprop ro.product.model)"
-  lx_kv moduleVersion "$(lx_ini_get "$MODDIR/module.prop" version 'v2.0 Pro')"
+  lx_kv moduleVersion "$(lx_ini_get "$MODDIR/module.prop" version 'v2.1 fix')"
   lx_kv stateDir "$LX_STATE"
   lx_kv boot "$([ "$(lx_getprop sys.boot_completed)" = "1" ] && echo 1 || echo 0)"
   lx_kv pendingReboot "$(lx_state_get pendingReboot 0)"
@@ -1299,7 +1299,7 @@ c_export() {
   {
     printf '{\n'
     printf '  "format": "oneclickhide.pro",\n'
-    printf '  "version": "%s",\n' "$(lx_ini_get "$MODDIR/module.prop" version 'v2.0 Pro')"
+    printf '  "version": "%s",\n' "$(lx_ini_get "$MODDIR/module.prop" version 'v2.1 fix')"
     printf '  "exportedAt": "%s",\n' "$(lx_now)"
     printf '  "config": {\n'
     _first=1
@@ -1469,7 +1469,7 @@ c_init() {
 
 c_help() {
   cat <<'EOF'
-一键隐藏 Pro v2.0 - lx.sh 命令
+一键隐藏 Pro v2.1 fix - lx.sh 命令
   只读：
     env / cores / hide / detect / apps / targets / keybox / files <dir> [ext]
     log [n] / config-get / b64-read <path> / selfcheck / ksufeat / job list

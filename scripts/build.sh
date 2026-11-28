@@ -7,14 +7,14 @@
 #   bash scripts/build.sh --with-keybox       # 个人构建：把 data/keybox-default.xml 打进包里
 #
 # 产物：
-#   dist/一键隐藏Pro-v2.0.zip
+#   dist/一键隐藏Pro-v2.1-fix.zip
 #   dist/SHA256SUMS
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MOD="$ROOT/module"
 DIST="$ROOT/dist"
-OUT="$DIST/一键隐藏Pro-v2.0.zip"
+OUT="$DIST/一键隐藏Pro-v2.1-fix.zip"
 CORE_MAP="zygisksu:zygisk_next.zip hma_oss_zygisk:hma_oss.zip zygisk_lsposed:lsposed.zip oh_my_keymint:ohmykeymint.zip"
 WITH_KEYBOX=0
 for arg in "$@"; do

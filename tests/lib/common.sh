@@ -1,5 +1,5 @@
 # shellcheck shell=sh
-# 一键隐藏 Pro v2.0 — QA 测试公共库（POSIX sh）
+# 一键隐藏 Pro v2.1 fix — QA 测试公共库（POSIX sh）
 #
 # 职责：
 #   1. 把 SPEC 里的真机绝对路径通过 LX_* 环境变量重定向到 tests/tmp/；

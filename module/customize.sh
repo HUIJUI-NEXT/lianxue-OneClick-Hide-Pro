@@ -1,11 +1,11 @@
 #!/system/bin/sh
-# 一键隐藏 Pro v2.0 - 安装脚本
+# 一键隐藏 Pro v2.1 fix - 安装脚本
 # 兼容 KernelSU / Magisk / APatch 的模块安装协议（不设置 SKIPUNZIP，由安装器解压全部文件）
 
 # shellcheck disable=SC2034,SC3043
 
 ui_print "*******************************"
-ui_print "   一键隐藏 Pro  v2.0        "
+ui_print "   一键隐藏 Pro  v2.1 fix        "
 ui_print "*******************************"
 
 if [ "$API" -lt 29 ] 2>/dev/null; then

@@ -25,8 +25,8 @@ tc_module_prop() {
     _content=$(cat "$_mp")
     assert_contains "id" "id=oneclick_hide" "$_content"
     assert_contains "name" "name=一键隐藏 Pro" "$_content"
-    assert_contains "version" "version=v2.0 Pro" "$_content"
-    assert_contains "versionCode" "versionCode=20000" "$_content"
+    assert_contains "version" "version=v2.1 fix" "$_content"
+    assert_contains "versionCode" "versionCode=20100" "$_content"
     assert_contains "author" "author=" "$_content"
     assert_contains "description" "description=" "$_content"
 }

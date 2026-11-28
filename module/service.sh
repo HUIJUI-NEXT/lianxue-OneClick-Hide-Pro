@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# 一键隐藏 Pro v2.0 - 开机脚本
+# 一键隐藏 Pro v2.1 fix - 开机脚本
 # 只负责拉起 lx.sh boot（内部处理 autoApply 开关），绝不阻塞开机。
 # shellcheck disable=SC2034,SC3043
 

@@ -1,6 +1,6 @@
 id=oneclick_hide
 name=一键隐藏 Pro
-version=v2.0 Pro
-versionCode=20000
+version=v2.1 fix
+versionCode=20100
 author=LianXue
 description=一键部署 Zygisk Next / HMA-OSS / LSPosed / OhMyKeymint；应用列表隐藏 · keybox · Root 痕迹加固 · 可视化控制台

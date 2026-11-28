@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 一键隐藏 Pro v2.0 — WebUI jsdom 冒烟测试（SPEC §8.5）
+ * 一键隐藏 Pro v2.1 fix — WebUI jsdom 冒烟测试（SPEC §8.5）
  *
  * 目标：在 ?demo=1 演示模式下加载真实 webroot，验证：
  *   1. 无未捕获 JS 错误 / Promise rejection；

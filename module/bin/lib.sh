@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# 一键隐藏 Pro v2.0 - 公共函数库（POSIX sh + Android mksh / busybox ash 兼容）
+# 一键隐藏 Pro v2.1 fix - 公共函数库（POSIX sh + Android mksh / busybox ash 兼容）
 # 由 lx.sh source，不单独执行。
 # shellcheck disable=SC3043,SC2039
 
@@ -552,4 +552,4 @@ lx_version_gt() {
   [ "$1" -gt "$2" ] 2>/dev/null
 }
 
-lx_module_version() { lx_ini_get "$MODDIR/module.prop" version 'v2.0 Pro' 2>/dev/null; }
+lx_module_version() { lx_ini_get "$MODDIR/module.prop" version 'v2.1 fix' 2>/dev/null; }

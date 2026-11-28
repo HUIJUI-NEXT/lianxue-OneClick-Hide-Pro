@@ -1,5 +1,5 @@
 /* ============================================================
- * 一键隐藏 Pro v2.0 · WebUI
+ * 一键隐藏 Pro v2.1 fix · WebUI
  * 纯原生 JS（ES2019），零依赖、零外链。
  *
  * 代码结构：
@@ -21,7 +21,7 @@
    * ========================================================= */
 
   var APP_NAME = '一键隐藏 Pro';
-  var APP_VERSION = 'v2.0 Pro';
+  var APP_VERSION = 'v2.1 fix';
   var MOD_ID = 'oneclick_hide';
   var MOD_DIR = '/data/adb/modules/' + MOD_ID;
   var LX = MOD_DIR + '/bin/lx.sh';
@@ -2533,7 +2533,7 @@
     /* 版本信息 */
     h += '<div class="card">' +
       '<div class="card-head"><div><div class="card-title">' + icon('i-info') + '版本信息</div></div>' +
-      pill('pill-ok', 'v2.0 Pro', false) + '</div>' +
+      pill('pill-ok', 'v2.1 fix', false) + '</div>' +
       '<div class="about-rows">' +
       '<div class="about-row"><span class="k">作者</span><span class="v">LianXue</span></div>' +
       '<div class="about-row"><span class="k">Root 实现</span><span class="v">' + esc(rootLabel(env.root)) + ' · ' + esc(dash(env.rootVer)) + '</span></div>' +
@@ -2563,7 +2563,7 @@
     /* 使用 4 步 */
     h += '<div class="card"><div class="card-head"><div><div class="card-title">' + icon('i-book') + '使用方法</div>' +
       '<div class="card-sub">4 步完成部署</div></div></div><div class="steps">' +
-      '<div class="step"><span class="step-num">1</span><span class="step-body"><b>刷入模块</b><span>在内核管理器里刷入 一键隐藏Pro-v2.0.zip，安装完成后不要立即重启。</span></span></div>' +
+      '<div class="step"><span class="step-num">1</span><span class="step-body"><b>刷入模块</b><span>在内核管理器里刷入 一键隐藏Pro-v2.1-fix.zip，刷入后重启一次。</span></span></div>' +
       '<div class="step"><span class="step-num">2</span><span class="step-body"><b>重启设备</b><span>重启让 Zygisk Next 与模块二进制生效，然后打开本 WebUI。</span></span></div>' +
       '<div class="step"><span class="step-num">3</span><span class="step-body"><b>一键补装</b><span>在「组件」页补装 HMA-OSS / LSPosed / OhMyKeymint（已内置，离线安装）。</span></span></div>' +
       '<div class="step"><span class="step-num">4</span><span class="step-body"><b>应用隐藏</b><span>在「隐藏」页选择目标与预设，点「应用隐藏配置」；需要重启的项会提示。</span></span></div>' +
