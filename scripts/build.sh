@@ -12,5 +12,5 @@
 #   sh scripts/build.sh            # 等价包装
 set -eu
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
 exec python3 "$ROOT/scripts/build_release.py" "$@"

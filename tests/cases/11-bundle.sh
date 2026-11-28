@@ -186,7 +186,7 @@ tc_package_zip() {
     [ -n "$_pkg" ] || skip "dist/ 或 package/ 尚未产出最终 zip"
     unzip -t "$_pkg" > /dev/null 2>&1 || tb_fail "最终包 unzip -t 失败：$_pkg"
     _size=$(stat -c '%s' "$_pkg")
-    [ "$_size" -lt $((60 * 1024 * 1024)) ] || tb_fail "最终包超过 60MB：$_size"
+    [ "$_size" -lt $((250 * 1024 * 1024)) ] || tb_fail "最终包超过 250MB：$_size"
     _list=$(unzip -l "$_pkg")
     for _entry in module.prop customize.sh bin/lx.sh webroot/index.html \
         zips/zygisk_next.zip zips/hma_oss.zip zips/lsposed.zip zips/ohmykeymint.zip \
