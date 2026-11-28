@@ -806,7 +806,15 @@ c_install() {
   lx_root_impl
   if [ "${LX_ROOT:-unknown}" = "unknown" ]; then lx_fail 21 "未识别 Root 管理器，无法安装组件"; fi
   if [ "$(lx_getprop sys.boot_completed)" != "1" ]; then
-    lx_fail 20 "系统尚未完成开机，请稍后重试（组件安装需要系统完全启动）"
+    lx_echo INFO "系统尚未完成开机，等待启动完成（最多 30 秒）…"
+    _wait=0
+    while [ "$_wait" -lt 15 ]; do
+      sleep 2
+      _wait=$((_wait + 1))
+      [ "$(lx_getprop sys.boot_completed)" = "1" ] && break
+    done
+    [ "$(lx_getprop sys.boot_completed)" = "1" ] || lx_fail 20 "系统尚未完成开机，请稍后重试（组件安装需要系统完全启动）"
+    lx_echo INFO "系统已启动完成，继续安装"
   fi
   _target=${1:-all}
   case "$_target" in
@@ -838,6 +846,21 @@ c_install() {
   done
   lx_unlock install
   [ "$_handled" -gt 0 ] || { lx_unlock install; lx_fail 12 "没有匹配的组件：$_target"; }
+  lx_section installReport
+  for _id in zygisksu hma_oss_zygisk zygisk_lsposed oh_my_keymint; do
+    if [ "$_target" != "all" ] && [ "$_target" != "$_id" ]; then continue; fi
+    if [ -f "$LX_MODS/$_id/module.prop" ]; then
+      _state=active
+    elif [ -f "$LX_MODS_UPDATE/$_id/module.prop" ]; then
+      _state=staged
+    elif [ -d "$LX_MODS/$_id" ] || [ -d "$LX_MODS_UPDATE/$_id" ]; then
+      _state=broken
+    else
+      _state=missing
+    fi
+    lx_kv "$_id" "$_state:$(lx_mod_prop "$_id" version)"
+  done
+  lx_kv stagedCount "$(for _id in zygisksu hma_oss_zygisk zygisk_lsposed oh_my_keymint; do [ -f "$LX_MODS_UPDATE/$_id/module.prop" ] && printf '1'; done | wc -c | tr -d ' ')"
   printf 'STEP|0|%s|完成\n' "$([ "$_failed" -gt 0 ] && printf '%s' "failed" || printf '%s' "done")"
   if [ "$_failed" -gt 0 ]; then
     lx_echo ERROR "$_failed 个组件安装失败，请查看上方日志后重试"

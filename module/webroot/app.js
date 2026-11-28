@@ -275,8 +275,8 @@
         if (settled) return;
         settled = true;
         try { delete window[cb]; } catch (e) { /* ignore */ }
-        reject(new Error('命令超时（' + Math.round((timeoutMs || 25000) / 1000) + 's）：' + cmd));
-      }, timeoutMs || 25000);
+        reject(new Error('命令超时（' + Math.round((timeoutMs || 12000) / 1000) + 's）：' + cmd));
+      }, timeoutMs || 12000);
       window[cb] = function (errno, stdout, stderr) {
         if (settled) return;
         settled = true;
@@ -284,18 +284,38 @@
         try { delete window[cb]; } catch (e) { /* ignore */ }
         resolve({ errno: Number(errno) || 0, stdout: stdout || '', stderr: stderr || '' });
       };
+      var ret = null;
       try {
-        k.exec(cmd, '{}', cb);
-      } catch (e) {
-        settled = true;
-        clearTimeout(timer);
-        try { delete window[cb]; } catch (e2) { /* ignore */ }
-        reject(e);
+        ret = k.exec(cmd, '{}', cb);
+      } catch (e1) {
+        // 某些分支管理器只接受 exec(cmd, callback)
+        try {
+          ret = k.exec(cmd, cb);
+        } catch (e2) {
+          settled = true;
+          clearTimeout(timer);
+          try { delete window[cb]; } catch (e3) { /* ignore */ }
+          reject(e2);
+          return;
+        }
+      }
+      // 兼容以 Promise 形式实现 exec 的管理器
+      if (ret && typeof ret.then === 'function') {
+        ret.then(function (r) {
+          r = r || {};
+          window[cb](r.errno != null ? r.errno : (r.code != null ? r.code : 0), r.stdout || '', r.stderr || '');
+        }, function (err) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          try { delete window[cb]; } catch (e) { /* ignore */ }
+          reject(err || new Error('exec rejected'));
+        });
       }
     });
   }
 
-  function lx(sub, timeoutMs) { return exec('sh ' + LX + ' ' + sub, timeoutMs || 25000); }
+  function lx(sub, timeoutMs) { return exec('sh ' + LX + ' ' + sub, timeoutMs || 12000); }
 
   /** 调用 lx.sh 且失败时抛错（错误信息取 ERR|code|msg） */
   function lxOk(sub, timeoutMs) {
@@ -3370,6 +3390,12 @@
     if (!act) return;
     switch (act) {
       case 'refresh': closeModal(false); refreshAll(); break;
+      case 'retry': location.reload(); break;
+      case 'demo-mode':
+        demo.on = true; demo.reason = '用户从错误页切换到演示模式'; bridge.real = false;
+        refreshAll();
+        break;
+      case 'copy-diag': copyText(buildDiagText(), '诊断信息已复制'); break;
       case 'theme': toggleTheme(); break;
       case 'device-info': showDeviceInfo(); break;
       case 'more': showMoreSheet(); break;
@@ -3657,21 +3683,79 @@
     }
   }
 
-  async function boot() {
-    initTheme();
-    bindEvents();
+  function buildDiagText() {
+    var lines = [];
+    lines.push('一键隐藏 Pro WebUI 诊断');
+    lines.push('时间: ' + new Date().toISOString());
+    lines.push('URL: ' + location.href);
+    lines.push('UA: ' + navigator.userAgent);
+    lines.push('bridge: ' + (getKsu() ? 'window.ksu.exec 可用' : '没有 window.ksu（非管理器 WebUI 或注入失败）'));
+    lines.push('demo: ' + (demo.on ? '是（' + (demo.reason || '') + '）' : '否'));
+    lines.push('loaded: ' + store.loaded + ' / ready: ' + ui.ready);
+    lines.push('page: ' + ui.page);
+    var errs = (store.errors || []).map(function (e) { return (e.label || e.key || '?') + ': ' + e.error; });
+    lines.push('errors: ' + (errs.length ? errs.join(' | ') : '无'));
+    lines.push('module: ' + MOD_DIR + ' / lx: ' + LX);
+    return lines.join('\n');
+  }
 
-    var hash = String(location.hash || '').replace('#', '');
-    if (validPage(hash)) ui.page = hash;
-
+  function showFatalScreen(err) {
     var host = $('#pageHost');
-    if (host) host.innerHTML = '<div class="page skeleton-host">' + skeletonPage() + '</div>';
-    updateNav();
+    if (!host) return;
+    var msg = (err && err.message) ? err.message : String(err || '未知错误');
+    var diag = buildDiagText();
+    host.innerHTML = '<div class="page">' +
+      '<div class="card">' +
+      '<div class="card-head"><span class="card-ico">' + icon('i-warn') + '</span>' +
+      '<div><div class="card-title">WebUI 加载失败</div><div class="card-sub">已停止等待，下面是可以直接排查的信息</div></div></div>' +
+      '<div class="risk-note">' + icon('i-warn') + '<span>' + esc(msg) + '</span></div>' +
+      '<pre class="modal-pre code-view">' + esc(diag) + '</pre>' +
+      '<div class="btn-row">' +
+      '<button class="btn btn-primary" type="button" data-act="retry">重新加载</button>' +
+      '<button class="btn btn-ghost" type="button" data-act="demo-mode">进入演示模式</button>' +
+      '<button class="btn btn-ghost" type="button" data-act="copy-diag">复制诊断信息</button>' +
+      '</div>' +
+      '<div class="field-help">常见原因：模块刷入后还没重启、模块未启用、管理器 WebUI 注入失败、或模块脚本执行失败。' +
+      '先把上面这段诊断信息复制发我，能直接定位。</div>' +
+      '</div></div>';
+    ui.ready = true;
+  }
 
-    await waitForBridge();
-    await refreshAll();
+  async function boot() {
+    try {
+      initTheme();
+      bindEvents();
 
-    if (demo.on) toast('演示模式：仅界面预览，写操作不会执行', 'info');
+      var hash = String(location.hash || '').replace('#', '');
+      if (validPage(hash)) ui.page = hash;
+
+      var host = $('#pageHost');
+      if (host) host.innerHTML = '<div class="page skeleton-host">' + skeletonPage() + '</div>';
+      updateNav();
+
+      var hintTimer = setTimeout(function () {
+        var p = document.querySelector('.boot-screen p, .skeleton-host .muted');
+        if (p) p.textContent = '模块响应较慢，仍在等待…（超过 30 秒可点右上角刷新或重启后重试）';
+      }, 6000);
+
+      await waitForBridge();
+      if (!bridge.real && !demo.on) throw new Error('没有检测到 KernelSU WebUI 桥接（window.ksu）');
+
+      // 先渲染一次骨架，避免命令慢时一直停在加载页
+      var earlyTimer = setTimeout(function () {
+        if (ui.ready) return;
+        ui.ready = true;
+        store.loaded = true;
+        try { renderPage(); updateBanners(); } catch (e) { /* 交给最终渲染 */ }
+      }, 4000);
+
+      try { await refreshAll(); } finally { clearTimeout(earlyTimer); clearTimeout(hintTimer); }
+
+      if (demo.on) toast('演示模式：仅界面预览，写操作不会执行', 'info');
+    } catch (e) {
+      showFatalScreen(e);
+      return;
+    }
 
     window.LX_APP = {
       ready: true,

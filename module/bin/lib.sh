@@ -198,10 +198,13 @@ lx_root_impl() {
   LX_MAGISK=
   LX_APD=
   if [ -x "$LX_ADB/ksu/bin/ksud" ]; then LX_KSUD="$LX_ADB/ksu/bin/ksud";
-  elif [ -x "$LX_ADB/ksud" ]; then LX_KSUD="$LX_ADB/ksud"; fi
-  if [ -x "$LX_ADB/magisk/magisk" ]; then LX_MAGISK="$LX_ADB/magisk/magisk"; fi
+  elif [ -x "$LX_ADB/ksud" ]; then LX_KSUD="$LX_ADB/ksud";
+  fi
+  if [ -x "$LX_ADB/magisk/magisk" ]; then LX_MAGISK="$LX_ADB/magisk/magisk";
+  fi
   if [ -x "$LX_ADB/ap/bin/apd" ]; then LX_APD="$LX_ADB/ap/bin/apd";
-  elif [ -x "$LX_ADB/apd" ]; then LX_APD="$LX_ADB/apd"; fi
+  elif [ -x "$LX_ADB/apd" ]; then LX_APD="$LX_ADB/apd";
+  fi
 
   if [ -n "$LX_KSUD" ]; then
     LX_ROOT=kernelsu
@@ -252,11 +255,12 @@ lx_mod_prop() {
 }
 
 lx_core_installed() {
-  [ -d "$LX_MODS/$1" ] || [ -d "$LX_MODS_UPDATE/$1" ]
+  # 必须存在 module.prop 才算装好，避免安装中断留下的空目录被误判
+  { [ -f "$LX_MODS/$1/module.prop" ] || [ -f "$LX_MODS_UPDATE/$1/module.prop" ]; }
 }
 lx_core_active_dir() {
-  if [ -d "$LX_MODS/$1" ]; then printf '%s' "$LX_MODS/$1"; return 0; fi
-  if [ -d "$LX_MODS_UPDATE/$1" ]; then printf '%s' "$LX_MODS_UPDATE/$1"; return 0; fi
+  if [ -f "$LX_MODS/$1/module.prop" ]; then printf '%s' "$LX_MODS/$1"; return 0; fi
+  if [ -f "$LX_MODS_UPDATE/$1/module.prop" ]; then printf '%s' "$LX_MODS_UPDATE/$1"; return 0; fi
   return 1
 }
 lx_core_enabled() {

@@ -66,9 +66,9 @@ fi
 [ -f "$LX_STATE/log/install.log" ] || : > "$LX_STATE/log/install.log"
 printf '[%s] 模块安装到 %s，版本 %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$MODPATH" "$(grep_prop version "$MODPATH/module.prop")" >> "$LX_STATE/log/install.log" 2>/dev/null || true
 
-# ---------- 支持热刷入的管理器：安装后无需重启即可打开 WebUI ----------
-MODULE_HOT_INSTALL_REQUEST=true
-export MODULE_HOT_INSTALL_REQUEST
+# 说明：这里刻意不请求「热刷入」。模块包含开机脚本与 WebUI，
+# 统一要求「刷完重启一次」，避免不同管理器的热刷入实现差异导致
+# WebUI 打不开 / 组件状态错乱。
 
 ui_print " "
 ui_print "- 安装完成！"
