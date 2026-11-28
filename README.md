@@ -187,7 +187,8 @@ JSDOM_PATH=/tmp/lx-qa-node/node_modules/jsdom node tests/ui-smoke.mjs
   银行 App 异常、账号风控）；**操作前请备份，后果由使用者自行承担**。
 - 仓库内**不包含任何 keybox 或私钥**；`module/data/keybox-default.xml` 已被 `.gitignore`
   永久排除，请勿把 keybox 提交到任何公开仓库。
-- 第三方组件的版权与许可证归其作者所有，详见 [NOTICE.md](NOTICE.md)。
+- 第三方组件的版权与许可证归其作者所有，详见 [NOTICE.md](NOTICE.md) 与
+  [third_party_licenses/](third_party_licenses/)（含 GPL-3.0 / AGPL-3.0 / OMK 许可证原文）。
 
 ## Roadmap
 
