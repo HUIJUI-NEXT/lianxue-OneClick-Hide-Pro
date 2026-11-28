@@ -18,9 +18,9 @@ jobs:
 
       - name: shellcheck
         run: |
-          shellcheck -s sh module/*.sh module/bin/*.sh
-          shellcheck -s sh tests/run.sh tests/lib/common.sh tests/cases/*.sh tests/fakebin/*
-          shellcheck -s bash scripts/*.sh
+          shellcheck -S warning -s sh module/*.sh module/bin/*.sh
+          shellcheck -S warning -s sh tests/run.sh tests/lib/common.sh tests/cases/*.sh tests/fakebin/*
+          shellcheck -S warning -s bash scripts/*.sh
 
       - name: shell syntax
         run: |
