@@ -19,8 +19,10 @@ export PATH
 # ---------- 载入函数库 ----------
 if [ -f "$MODDIR/bin/lib.sh" ]; then
   # shellcheck source=lib.sh
+  # shellcheck disable=SC1091
   . "$MODDIR/bin/lib.sh"
 elif [ -f "$MODDIR/lib.sh" ]; then
+  # shellcheck disable=SC1091
   . "$MODDIR/lib.sh"
 else
   printf 'ERR|10|找不到 lib.sh（模块目录异常）\n'
@@ -33,11 +35,12 @@ lx_ensure_init >/dev/null 2>&1
 lx_getprop() { getprop "$1" 2>/dev/null; }
 
 lx_rand16() {
-  _r=$(tr -dc 'a-z' < /dev/urandom 2>/dev/null | dd bs=1 count=16 2>/dev/null)
+  _r=$(tr -dc '[:lower:]' < /dev/urandom 2>/dev/null | dd bs=1 count=16 2>/dev/null)
   [ -n "$_r" ] || _r="lx$(date +%s)$$"
   printf '%s' "$_r" | cut -c1-16
 }
 
+# shellcheck disable=SC2329
 lx_free_mb() {
   _kb=$(df -k "$LX_STATE" 2>/dev/null | awk 'NR==2 {print $4}')
   [ -n "$_kb" ] || _kb=0
@@ -366,7 +369,7 @@ c_detect() {
   lx_section summary
   lx_kv installed "$_installed"
   lx_kv total "$_total"
-  lx_kv coverage "$(_installed=$_installed; _total=$_total; [ "$_total" -gt 0 ] && echo $((_installed * 100 / _total)) || echo 0)"
+  lx_kv coverage "$([ "$_total" -gt 0 ] && echo $((_installed * 100 / _total)) || echo 0)"
   return 0
 }
 
