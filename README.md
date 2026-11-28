@@ -38,7 +38,7 @@ Root 之后的「收尾工程」通常很折腾：Zygisk Next 要装、HMA-OSS �
   可叠加预设 `root_apps` / `detector_apps` / `xposed` / `sus_apps`。
 - **安装来源隐藏** + **开发者选项伪装**（对目标 App 伪装 `adb_enabled=0`、
   `development_settings_enabled=0` 等）。
-- **Keybox 管理**：内置 keybox（需自己构建时打入）/ 从手机存储选择 / 粘贴 XML；服务端校验标签与 64KB 上限，
+- **Keybox 管理**：内置 keybox（官方 Release 已内置维护者提供的 keybox）/ 从手机存储选择 / 粘贴 XML；服务端校验标签与 64KB 上限，
   写入前自动备份，自动触发 keymint 重启（只显示摘要，绝不回显私钥）。
 - **Zygisk Next 强化**：匿名内存、内置 linker、denylist 策略、klog 开关。
 - **KernelSU feature**（3.x+）：`selinux_hide` / `sulog` / `adb_root` / `kernel_umount` 开关。
@@ -185,8 +185,9 @@ JSDOM_PATH=/tmp/lx-qa-node/node_modules/jsdom node tests/ui-smoke.mjs
 - 本项目**仅供学习、研究与个人设备测试**，不得用于绕过合法安全检测、欺诈、作弊或违法用途。
 - 刷机、改 Zygisk、改 KeyMint、换 keybox 都有风险（可能无法开机、Play Integrity 变化、
   银行 App 异常、账号风控）；**操作前请备份，后果由使用者自行承担**。
-- 仓库内**不包含任何 keybox 或私钥**；`module/data/keybox-default.xml` 已被 `.gitignore`
-  永久排除，请勿把 keybox 提交到任何公开仓库。
+- 仓库**源码**不包含任何 keybox 或私钥（`module/data/keybox-default.xml` 已被 `.gitignore` 永久排除）；
+  但**官方 Release 的刷入包内置了维护者提供的 keybox**，它是公开分发、所有下载者共用的。
+  介意共用 keybox 的话，请自行 `--with-keybox` 换用自己的，或不使用内置 keybox。
 - 第三方组件的版权与许可证归其作者所有，详见 [NOTICE.md](NOTICE.md) 与
   [third_party_licenses/](third_party_licenses/)（含 GPL-3.0 / AGPL-3.0 / OMK 许可证原文）。
 
