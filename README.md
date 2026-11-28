@@ -1,4 +1,4 @@
-# 一键隐藏 Pro v2.0
+# lianxue-OneClick-Hide-Pro（一键隐藏 Pro v2.0）
 
 > 一体化 Android 隐藏模块：**Zygisk Next + HMA-OSS + LSPosed + OhMyKeymint** 一次装齐，
 > 自动应用列表隐藏 / 安装来源隐藏 / 开发者选项伪装 / keybox 替换 / Zygisk 强化，
@@ -9,7 +9,7 @@
 ![version](https://img.shields.io/badge/version-v2.0%20Pro-43E3C8?style=flat-square)
 ![license](https://img.shields.io/badge/license-GPL--3.0-orange?style=flat-square)
 ![webui](https://img.shields.io/badge/WebUI-offline%20%C2%B7%205%20pages-9B8CFF?style=flat-square)
-[![CI](https://github.com/HUIJUI-NEXT/OneClick-Hide-Pro/actions/workflows/ci.yml/badge.svg)](https://github.com/HUIJUI-NEXT/OneClick-Hide-Pro/actions/workflows/ci.yml)
+[![CI](https://github.com/HUIJUI-NEXT/lianxue-OneClick-Hide-Pro/actions/workflows/ci.yml/badge.svg)](https://github.com/HUIJUI-NEXT/lianxue-OneClick-Hide-Pro/actions/workflows/ci.yml)
 
 ---
 
@@ -89,7 +89,7 @@ Root 之后的「收尾工程」通常很折腾：Zygisk Next 要装、HMA-OSS �
 
 ### 方式 A：直接用刷入包（推荐普通用户）
 
-1. 从 [Releases](https://github.com/HUIJUI-NEXT/OneClick-Hide-Pro/releases) 下载
+1. 从 [Releases](https://github.com/HUIJUI-NEXT/lianxue-OneClick-Hide-Pro/releases) 下载
    `一键隐藏Pro-v2.0.zip`（或使用维护者提供的包）。
 2. KernelSU / Magisk / APatch 管理器 →「模块 → 从本地安装」→ 选择 zip。
 3. 装完打开模块 WebUI → **组件 → 一键补装** → 装完 **重启**。
@@ -101,8 +101,8 @@ Root 之后的「收尾工程」通常很折腾：Zygisk Next 要装、HMA-OSS �
 ### 方式 B：从源码构建（开发者）
 
 ```bash
-git clone https://github.com/HUIJUI-NEXT/OneClick-Hide-Pro.git
-cd OneClick-Hide-Pro
+git clone https://github.com/HUIJUI-NEXT/lianxue-OneClick-Hide-Pro.git
+cd lianxue-OneClick-Hide-Pro
 
 # 1) 准备第三方组件（本仓库不包含二进制）
 #    把 4 个 zip 放进 module/zips/：zygisk_next.zip hma_oss.zip lsposed.zip ohmykeymint.zip
@@ -122,7 +122,7 @@ bash scripts/build.sh
 ## 目录结构
 
 ```
-OneClick-Hide-Pro/
+lianxue-OneClick-Hide-Pro/
 ├── module/                    # 模块源码（最终打包内容）
 │   ├── module.prop            # 模块元信息（id=oneclick_hide）
 │   ├── customize.sh           # 安装脚本（校验组件包、初始化状态目录）
