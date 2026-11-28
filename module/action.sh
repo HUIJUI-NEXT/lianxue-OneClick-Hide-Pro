@@ -1,12 +1,12 @@
 #!/system/bin/sh
-# 一键隐藏 Pro v2.1 fix - 模块操作按钮（KernelSU 模块页的「执行」按钮）
+# 一键隐藏 Pro v2.1 fix 全量版 - 模块操作按钮（KernelSU 模块页的「执行」按钮）
 # 只输出状态摘要，不修改任何东西；完整操作请打开 WebUI。
 # shellcheck disable=SC3043
 
 MODDIR=${0%/*}
 export LX_MODDIR="$MODDIR"
 
-echo "===== 一键隐藏 Pro v2.1 fix ====="
+echo "===== 一键隐藏 Pro v2.1 fix 全量版 ====="
 if [ -x "$MODDIR/bin/lx.sh" ]; then
   sh "$MODDIR/bin/lx.sh" env 2>/dev/null
   echo

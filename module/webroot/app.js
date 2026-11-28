@@ -1,5 +1,5 @@
 /* ============================================================
- * 一键隐藏 Pro v2.1 fix · WebUI
+ * 一键隐藏 Pro v2.1 fix 全量版 · WebUI
  * 纯原生 JS（ES2019），零依赖、零外链。
  *
  * 代码结构：
@@ -21,7 +21,7 @@
    * ========================================================= */
 
   var APP_NAME = '一键隐藏 Pro';
-  var APP_VERSION = 'v2.1 fix';
+  var APP_VERSION = 'v2.1 fix 全量版';
   var MOD_ID = 'oneclick_hide';
   var MOD_DIR = '/data/adb/modules/' + MOD_ID;
   var LX = MOD_DIR + '/bin/lx.sh';
@@ -95,6 +95,11 @@
     extras: [],
     hideInstallSource: true,
     devOptions: true,
+    bwMode: 'both',
+    bwScope: 'auto',
+    bwIncludeAll: false,
+    bwHideInstall: true,
+    bwStats: null,
     logFilter: 'all',
     logAuto: false,
     job: null,
@@ -288,26 +293,20 @@
       try {
         ret = k.exec(cmd, '{}', cb);
       } catch (e1) {
-        // 某些分支管理器只接受 exec(cmd, callback)
-        try {
-          ret = k.exec(cmd, cb);
-        } catch (e2) {
-          settled = true;
-          clearTimeout(timer);
+        try { ret = k.exec(cmd, cb); }
+        catch (e2) {
+          settled = true; clearTimeout(timer);
           try { delete window[cb]; } catch (e3) { /* ignore */ }
-          reject(e2);
-          return;
+          reject(e2); return;
         }
       }
-      // 兼容以 Promise 形式实现 exec 的管理器
       if (ret && typeof ret.then === 'function') {
         ret.then(function (r) {
           r = r || {};
           window[cb](r.errno != null ? r.errno : (r.code != null ? r.code : 0), r.stdout || '', r.stderr || '');
         }, function (err) {
           if (settled) return;
-          settled = true;
-          clearTimeout(timer);
+          settled = true; clearTimeout(timer);
           try { delete window[cb]; } catch (e) { /* ignore */ }
           reject(err || new Error('exec rejected'));
         });
@@ -2205,6 +2204,239 @@
     return uniq(((store.detect && store.detect.installed) || []).map(function (r) { return r.pkg; }));
   }
 
+  /* ---------- HMA 黑白名单（模板生成） ---------- */
+  function bwDetectorPkgs() {
+    return uniq(((store.detect && store.detect.installed) || []).map(function (r) { return r.pkg; }));
+  }
+
+  function bwTargets(base) {
+    var existing = Object.keys((base && base.scope) || {});
+    var det = bwDetectorPkgs();
+    if (ui.bwScope === 'detector') return det;
+    if (ui.bwScope === 'existing') return uniq(existing);
+    return uniq(existing.concat(det).concat(ui.customTargets || []));
+  }
+
+  function hmaBwCardHtml() {
+    var st = ui.bwStats;
+    return '<div class="card">' +
+      '<div class="card-head"><div><div class="card-title">' + icon('i-eye-off') + 'HMA 黑白名单（模板）</div>' +
+      '<div class="card-sub">读取现有 HMA 目标，自动生成「黑名单 / 白名单」两个模板：检测软件走白名单，银行/普通应用走黑名单。</div></div>' +
+      (st ? pill('pill-ok', '已生成 ' + st.targets + ' 个目标') : pill('pill-idle', '未生成')) +
+      '</div>' +
+      '<div class="field"><div class="field-label">名单策略</div>' +
+      segHtml('bw-mode', [
+        { value: 'both', label: '智能（推荐）' },
+        { value: 'black', label: '全部黑名单' },
+        { value: 'white', label: '全部白名单' }
+      ], ui.bwMode) +
+      '<div class="field-help">智能 = 检测软件用白名单（只看见白名单应用），其它目标用黑名单（隐藏黑名单应用）；全部白名单更激进，可能影响目标应用正常拉起其它 App。</div></div>' +
+      '<div class="field"><div class="field-label">目标范围</div>' +
+      segHtml('bw-scope', [
+        { value: 'auto', label: '现有 + 检测' },
+        { value: 'existing', label: '仅现有目标' },
+        { value: 'detector', label: '仅检测软件' }
+      ], ui.bwScope) +
+      '<div class="field-help">现有目标来自 HMA 当前 config.json（内置模板含 668 个银行/金融应用）；检测软件来自已安装列表。</div></div>' +
+      '<div class="toggle-list">' +
+      toggleRow('全部第三方应用加入黑名单', '把 pm list packages -3 的所有应用加入黑名单；更彻底，但可能影响应用间分享、拉起和支付跳转。', ui.bwIncludeAll, 'bw-include-all') +
+      toggleRow('隐藏安装来源', '对目标应用同时隐藏安装来源与系统安装来源。', ui.bwHideInstall, 'bw-hide-install') +
+      '</div>' +
+      '<div class="summary-line">' +
+      '<span>目标 <b>' + (st ? st.targets : '—') + '</b></span>' +
+      '<span>黑名单 <b>' + (st ? st.black : '—') + '</b></span>' +
+      '<span>白名单 <b>' + (st ? st.white : '—') + '</b></span>' +
+      '<span>白名单目标 <b>' + (st ? st.whiteTargets : '—') + '</b></span>' +
+      '</div>' +
+      '<div class="btn-row">' +
+      '<button class="btn btn-sm btn-ghost" type="button" data-act="hma-bw-preview">' + icon('i-search') + '<span>仅预览</span></button>' +
+      '<button class="btn btn-primary btn-block" type="button" data-act="hma-bw-apply">' + icon('i-eye-off') + '<span>生成并应用</span></button>' +
+      '</div>' +
+      '<div class="field-help">应用前会自动安装/检查 HMA-OSS 管理端并授予「使用情况访问」；写入前自动备份旧配置，随后重启 HMA 管理端加载新配置。</div>' +
+      '</div>';
+  }
+
+  async function loadHmaBase() {
+    var res = await lx('hma dump', 30000);
+    if (res.errno !== 0) throw new Error('读取 HMA 现有配置失败：' + errText(res));
+    var b64 = String(res.stdout || '').trim();
+    if (!b64) {
+      var t = await lx('hma template', 30000);
+      if (t.errno === 0) b64 = String(t.stdout || '').trim();
+    }
+    if (!b64) return {};
+    try { return JSON.parse(b64decode(b64)); }
+    catch (e) { throw new Error('HMA 配置解析失败：' + e.message); }
+  }
+
+  function buildHmaBw(base) {
+    if (!HMABW || typeof HMABW.build !== 'function') throw new Error('黑白名单生成器未加载（hma-bw.js）');
+    var apps = uniq((store.apps || []).concat(ui.customTargets || []));
+    var targets = bwTargets(base);
+    if (!targets.length) throw new Error('没有可用的目标应用：请安装检测软件，或把目标范围改成「现有 + 检测」');
+    var out = HMABW.build(base, {
+      mode: ui.bwMode,
+      targets: targets,
+      apps: apps,
+      includeAll: !!ui.bwIncludeAll,
+      hideInstallSource: !!ui.bwHideInstall,
+      blackExtras: ui.extras,
+      whiteExtras: []
+    });
+    ui.bwStats = out.stats;
+    return out;
+  }
+
+  async function previewHmaBw(btn) {
+    if (demo.on) { toast('演示模式，未执行：生成 HMA 黑白名单预览', 'info'); return; }
+    if (btn) setLoading(btn, true);
+    try {
+      var out = buildHmaBw(await loadHmaBase());
+      renderPage();
+      var st = out.stats;
+      var bl = out.config.templates['黑名单'].appList.slice(0, 40).join('\n');
+      var wl = out.config.templates['白名单'].appList.slice(0, 40).join('\n');
+      openModal({
+        title: 'HMA 黑白名单预览',
+        icon: 'i-eye-off',
+        body: '<div class="summary-line"><span>目标 <b>' + st.targets + '</b></span>' +
+          '<span>黑名单 <b>' + st.black + '</b></span><span>白名单 <b>' + st.white + '</b></span>' +
+          '<span>白名单目标 <b>' + st.whiteTargets + '</b></span></div>' +
+          '<div class="field-help">黑名单前 40 个：</div><pre class="raw-pre">' + esc(bl) + '</pre>' +
+          '<div class="field-help">白名单前 40 个：</div><pre class="raw-pre">' + esc(wl) + '</pre>' +
+          '<div class="info-note">' + icon('i-info') + '<span>这里只预览，不会写入。点「生成并应用」后才会备份并写入 HMA。</span></div>',
+        buttons: [{ label: '关闭', act: 'modal-close', variant: 'btn-ghost', icon: 'i-check' }]
+      });
+    } catch (e) {
+      showErrorModal('生成预览失败', e, 'hma dump → HMABW.build');
+    } finally {
+      if (btn) setLoading(btn, false);
+    }
+  }
+
+  async function ensureHmaGrant() {
+    var stRes = await lx('hma status', 25000);
+    var st = stRes.errno === 0 ? kvOf(parseOutput(stRes.stdout), 'hmaStatus') : {};
+    if (st.manager !== '1') {
+      toast('正在安装 HMA-OSS 管理端…', 'info');
+      var ir = await lx('hma install', 240000);
+      if (ir.errno !== 0) throw new Error('安装 HMA-OSS 失败：' + errText(ir));
+    }
+    var gr = await lx('hma grant', 40000);
+    if (gr.errno !== 0) throw new Error('授予 HMA-OSS 使用情况访问失败：' + errText(gr));
+  }
+
+  async function downloadBundle(mode, btn) {
+    if (demo.on) { toast('演示模式，未执行：下载内置资源', 'info'); return; }
+    var r = await writeOp({ sub: 'download ' + mode, label: '下载内置资源', timeout: 600000, btn: btn });
+    if (!r.ok) return;
+    var d = kvOf(r.parsed, 'download');
+    var n = toInt(d.count, 0);
+    var bad = toInt(d.failed, 0);
+    if (d.path) {
+      toast('已复制 ' + n + ' 个文件到 ' + d.path + (bad ? '，失败 ' + bad + ' 个' : ''), bad ? 'bad' : 'ok');
+    }
+  }
+
+  async function doHmaInstall(btn) {
+    if (demo.on) { toast('演示模式，未执行：安装 HMA-OSS', 'info'); return; }
+    var ok = await confirmDialog({
+      title: '安装 / 更新 HMA-OSS 管理端？',
+      body: '将用模块内置的 HMA-OSS APK 执行 <code>pm install -r -d -g</code>，并自动授予使用情况访问权限。应用数据会保留。',
+      risk: '安装过程约 10-30 秒，请保持 WebUI 在前台。',
+      confirmLabel: '开始安装',
+      danger: false
+    });
+    if (!ok) return;
+    if (btn) setLoading(btn, true);
+    try {
+      toast('正在安装 HMA-OSS…', 'info');
+      var ir = await lx('hma install', 240000);
+      if (ir.errno !== 0) throw new Error('安装失败：' + errText(ir));
+      var gr = await lx('hma grant', 40000);
+      if (gr.errno !== 0) throw new Error('授权失败：' + errText(gr));
+      toast('HMA-OSS 已安装，使用情况访问已授予', 'ok');
+      refreshAll({ silent: true });
+    } catch (e) {
+      showErrorModal('安装 HMA-OSS 失败', e, 'hma install → hma grant');
+    } finally {
+      if (btn) setLoading(btn, false);
+    }
+  }
+
+  async function doZnRecommended(btn) {
+    if (demo.on) { toast('演示模式，未执行：应用 ZN 推荐设置', 'info'); return; }
+    var ok = await confirmDialog({
+      title: '应用 Zygisk Next 推荐组合？',
+      body: '将执行：<br>• 排除列表策略 <b>仅还原挂载（just_umount）</b><br>• 内存方式 <b>匿名内存（anonymous）</b><br>• <b>使用 Zygisk Next 内置 linker</b><br>设置会写入 config.ini，开机会自动重放。',
+      risk: '部分设置需要重启才能完全生效；修改 linker 可能影响个别模块兼容性。',
+      confirmLabel: '应用推荐组合',
+      danger: false
+    });
+    if (!ok) return;
+    var r = await writeOp({ sub: 'zn recommended', label: '应用 ZN 推荐组合', success: 'ZN 推荐组合已应用（部分需重启）', btn: btn });
+    if (r.ok) refreshAll({ silent: true });
+  }
+
+  async function doWirelessOff(btn) {
+    if (demo.on) { toast('演示模式，未执行：关闭无线调试', 'info'); return; }
+    var ok = await confirmDialog({
+      title: '立即关闭无线调试？',
+      body: '将执行 <code>settings put global adb_wifi_enabled 0</code> 并把 <code>service.adb.tcp.port</code> 重置为 -1。<br>当前无线 ADB 连接会立即断开（包括 DSH / 电脑调试）。',
+      risk: '断开后需要重新用 USB 或无线配对连接才能继续操作，请确认你不需要继续调试。',
+      confirmLabel: '确认关闭',
+      danger: true
+    });
+    if (!ok) return;
+    var r = await writeOp({ sub: 'wireless 0', label: '关闭无线调试', success: '无线调试已关闭', btn: btn });
+    if (r.ok) refreshAll({ silent: true });
+  }
+
+  async function applyHmaBw(btn) {
+    if (demo.on) { toast('演示模式，未执行：生成 HMA 黑白名单', 'info'); return; }
+    var out;
+    try {
+      out = buildHmaBw(await loadHmaBase());
+    } catch (e) {
+      showErrorModal('生成黑白名单失败', e, 'hma dump → HMABW.build');
+      return;
+    }
+    var st = out.stats;
+    var ok = await confirmDialog({
+      title: '应用 HMA 黑白名单？',
+      body: '目标 <b>' + st.targets + '</b> 个（白名单目标 <b>' + st.whiteTargets + '</b>，黑名单目标 <b>' + st.blackTargets + '</b>）。<br>' +
+        '黑名单 <b>' + st.black + '</b> 个应用；白名单 <b>' + st.white + '</b> 个应用。<br>' +
+        '将写入 HMA 当前配置并重启 HMA 管理端，旧配置会自动备份。',
+      risk: '会覆盖 HMA 当前 config.json 的模板与目标策略（备份保留在模块 state/backups）。请确认目标范围正确。',
+      confirmLabel: '确认生成并应用',
+      danger: false
+    });
+    if (!ok) return;
+    if (btn) setLoading(btn, true);
+    try {
+      await ensureHmaGrant();
+      var json = JSON.stringify(out.config, null, 2);
+      if (byteLen(json) > 1048576) throw new Error('生成的 HMA 配置超过 1 MB，请减少目标或名单');
+      var w = await lx('b64-write ' + q(STATE + '/hma_last.json') + ' ' + b64encode(json), 60000);
+      if (w.errno !== 0) throw new Error('写入 hma_last.json 失败：' + errText(w));
+      var targets = Object.keys(out.config.scope || {});
+      try {
+        await lx('b64-write ' + q(STATE + '/targets.txt') + ' ' + b64encode(targets.join('\n') + '\n'), 30000);
+      } catch (e2) { /* 目标列表只用于统计，失败不阻断 */ }
+      toast('正在写入 HMA 配置并热重载…', 'info');
+      var a = await lx('hma apply', 90000);
+      if (a.errno !== 0) throw new Error('hma apply 失败：' + errText(a));
+      var akv = kvOf(parseOutput(a.stdout), 'hmaApply');
+      ui.bwStats = st;
+      toast('已应用：黑名单 ' + st.black + ' / 白名单 ' + st.white + ' / 目标 ' + st.targets + '（workMode ' + dash(akv.mode) + '）', 'ok');
+      refreshAll({ silent: true });
+    } catch (e) {
+      showErrorModal('应用 HMA 黑白名单失败', e, 'hma status → hma grant → b64-write → hma apply');
+    } finally {
+      if (btn) setLoading(btn, false);
+    }
+  }
+
   function presetChipsHtml() {
     return '<div class="chips">' + PRESET_DEFS.map(function (p) {
       var on = ui.presets.indexOf(p.id) >= 0;
@@ -2280,6 +2512,8 @@
     }
     h += '</div>';
 
+    h += hmaBwCardHtml();
+
     /* 卡片 B：Zygisk Next 强化 */
     var znInstalled = store.cores.zygisksu && isOn(store.cores.zygisksu.installed);
     h += '<div class="card">' +
@@ -2306,6 +2540,8 @@
         '<option value="enabled"' + (zn.enforce === 'enabled' ? ' selected' : '') + '>enabled · 启用 denylist</option>' +
         '<option value="just_umount"' + (zn.enforce === 'just_umount' ? ' selected' : '') + '>just_umount · 只卸载模块挂载</option>' +
         '</select></div>';
+      h += '<div class="btn-row"><button class="btn btn-sm btn-primary" type="button" data-act="zn-recommended">' + icon('i-zap') + '<span>一键推荐：仅还原挂载 + 匿名内存 + 内置 linker</span></button></div>' +
+        '<div class="field-help">推荐组合会同时执行 memory-type anonymous、linker 1、enforce-denylist just_umount，并写入 config.ini，开机自动重放。</div>';
       if (zn.statusRaw) {
         h += '<details class="raw-box"><summary>' + icon('i-chevron') + 'ZN 状态原文</summary><pre>' + esc(zn.statusRaw) + '</pre></details>';
       }
@@ -2363,6 +2599,7 @@
       toggleRow('无线调试（adb_wifi_enabled）', '开启无线调试会暴露一个 ADB 入口，建议隐藏完成后保持关闭。', isOn(wl.adbWifi), 'wireless') +
       '</div>' +
       '<div class="risk-note">' + icon('i-warn') + '<span>关闭无线调试会立即断开当前的无线 ADB 连接（包括 DSH / 电脑调试），需要重新连接才能继续操作。此开关默认关闭，属于高风险操作。</span></div>' +
+      '<div class="btn-row"><button class="btn btn-sm btn-danger" type="button" data-act="wireless-off">' + icon('i-power') + '<span>立即关闭无线调试</span></button></div>' +
       (wl.adbEnabled ? '<div class="field-help">当前 adb_enabled=' + esc(dash(wl.adbEnabled)) + ' · usbDebug=' + esc(dash(wl.usbDebug)) + '</div>' : '') +
       '</div>';
 
@@ -2398,6 +2635,23 @@
   PAGE_RENDER.tools = function () {
     var cfg = store.config || {};
     var h = '';
+
+    /* 内置资源下载 */
+    h += '<div class="card">' +
+      '<div class="card-head"><div><div class="card-title">' + icon('i-download') + '内置资源一键下载</div>' +
+      '<div class="card-sub">把模块内置的 HMA-OSS APK、7 个检测软件、组件包、keybox/HMA 配置和源码复制到手机下载目录，全程离线。</div></div>' +
+      '<span class="tag">/sdcard/Download/一键隐藏</span></div>' +
+      '<div class="tool-grid">' +
+      '<button class="btn btn-sm btn-primary" type="button" data-act="download" data-arg="all">' + icon('i-download') + '<span>全部下载</span></button>' +
+      '<button class="btn btn-sm btn-ghost" type="button" data-act="download" data-arg="hma">' + icon('i-shield') + '<span>HMA-OSS APK</span></button>' +
+      '<button class="btn btn-sm btn-ghost" type="button" data-act="download" data-arg="detect">' + icon('i-bug') + '<span>检测软件（7 个）</span></button>' +
+      '<button class="btn btn-sm btn-ghost" type="button" data-act="download" data-arg="payload">' + icon('i-cube') + '<span>组件安装包</span></button>' +
+      '<button class="btn btn-sm btn-ghost" type="button" data-act="download" data-arg="config">' + icon('i-key') + '<span>keybox / 配置</span></button>' +
+      '<button class="btn btn-sm btn-ghost" type="button" data-act="download" data-arg="source">' + icon('i-file') + '<span>模块源码</span></button>' +
+      '</div>' +
+      '<div class="btn-row"><button class="btn btn-sm btn-ghost" type="button" data-act="hma-install">' + icon('i-play') + '<span>安装 / 更新 HMA-OSS 管理端</span></button></div>' +
+      '<div class="info-note">' + icon('i-info') + '<span>「全部下载」约 174MB，复制期间请保持 WebUI 在前台；下载完成后可直接在文件管理器里点 APK 安装。</span></div>' +
+      '</div>';
 
     /* 配置 */
     h += '<div class="card">' +
@@ -2533,7 +2787,7 @@
     /* 版本信息 */
     h += '<div class="card">' +
       '<div class="card-head"><div><div class="card-title">' + icon('i-info') + '版本信息</div></div>' +
-      pill('pill-ok', 'v2.1 fix', false) + '</div>' +
+      pill('pill-ok', 'v2.1 fix 全量版', false) + '</div>' +
       '<div class="about-rows">' +
       '<div class="about-row"><span class="k">作者</span><span class="v">LianXue</span></div>' +
       '<div class="about-row"><span class="k">Root 实现</span><span class="v">' + esc(rootLabel(env.root)) + ' · ' + esc(dash(env.rootVer)) + '</span></div>' +
@@ -2563,7 +2817,7 @@
     /* 使用 4 步 */
     h += '<div class="card"><div class="card-head"><div><div class="card-title">' + icon('i-book') + '使用方法</div>' +
       '<div class="card-sub">4 步完成部署</div></div></div><div class="steps">' +
-      '<div class="step"><span class="step-num">1</span><span class="step-body"><b>刷入模块</b><span>在内核管理器里刷入 一键隐藏Pro-v2.1-fix.zip，刷入后重启一次。</span></span></div>' +
+      '<div class="step"><span class="step-num">1</span><span class="step-body"><b>刷入模块</b><span>在内核管理器里刷入 一键隐藏Pro-v2.1-fix-全量包.zip，刷入后重启一次。</span></span></div>' +
       '<div class="step"><span class="step-num">2</span><span class="step-body"><b>重启设备</b><span>重启让 Zygisk Next 与模块二进制生效，然后打开本 WebUI。</span></span></div>' +
       '<div class="step"><span class="step-num">3</span><span class="step-body"><b>一键补装</b><span>在「组件」页补装 HMA-OSS / LSPosed / OhMyKeymint（已内置，离线安装）。</span></span></div>' +
       '<div class="step"><span class="step-num">4</span><span class="step-body"><b>应用隐藏</b><span>在「隐藏」页选择目标与预设，点「应用隐藏配置」；需要重启的项会提示。</span></span></div>' +
@@ -3464,6 +3718,14 @@
       }
       case 'preset-toggle': togglePreset(arg); break;
       case 'apply-hide': await applyHideConfig(node); break;
+      case 'hma-bw-preview': await previewHmaBw(node); break;
+      case 'hma-bw-apply': await applyHmaBw(node); break;
+      case 'download': await downloadBundle(arg, node); break;
+      case 'hma-install': await doHmaInstall(node); break;
+      case 'zn-recommended': await doZnRecommended(node); break;
+      case 'wireless-off': await doWirelessOff(node); break;
+      case 'bw-mode': ui.bwMode = arg || 'both'; ui.bwStats = null; renderPage(); break;
+      case 'bw-scope': ui.bwScope = arg || 'auto'; ui.bwStats = null; renderPage(); break;
       case 'keybox-builtin': await keyboxBuiltin(node); break;
       case 'keybox-pick': await keyboxPick(); break;
       case 'keybox-paste': keyboxPaste(); break;
@@ -3512,6 +3774,16 @@
   async function handleChange(act, target) {
     var checked = !!target.checked;
     switch (act) {
+      case 'bw-include-all':
+        ui.bwIncludeAll = checked;
+        ui.bwStats = null;
+        renderPage();
+        break;
+      case 'bw-hide-install':
+        ui.bwHideInstall = checked;
+        ui.bwStats = null;
+        renderPage();
+        break;
       case 'hide-install-source':
         ui.hideInstallSource = checked;
         ui.hmaDirty = true;
@@ -3741,7 +4013,6 @@
       await waitForBridge();
       if (!bridge.real && !demo.on) throw new Error('没有检测到 KernelSU WebUI 桥接（window.ksu）');
 
-      // 先渲染一次骨架，避免命令慢时一直停在加载页
       var earlyTimer = setTimeout(function () {
         if (ui.ready) return;
         ui.ready = true;

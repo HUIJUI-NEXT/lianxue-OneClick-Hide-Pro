@@ -6,7 +6,7 @@
 # 想从源码构建的用户，需要把下面 4 个 zip 放进 module/zips/，并自备 keybox。
 set -u
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ZIPS="$ROOT/module/zips"
 
 say() { printf '%s\n' "$*"; }

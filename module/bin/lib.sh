@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# 一键隐藏 Pro v2.1 fix - 公共函数库（POSIX sh + Android mksh / busybox ash 兼容）
+# 一键隐藏 Pro v2.1 fix 全量版 - 公共函数库（POSIX sh + Android mksh / busybox ash 兼容）
 # 由 lx.sh source，不单独执行。
 # shellcheck disable=SC3043,SC2039
 
@@ -153,8 +153,9 @@ presets=root_apps,detector_apps,xposed,sus_apps
 settingsPresets=dev_options
 extras=
 znMemory=anonymous
-znLinker=0
-znEnforce=
+znLinker=1
+znEnforce=just_umount
+znDenylist=default
 ksuSelinuxHide=0
 ksuSulog=0
 omkKeyboxBuiltin=1
@@ -198,13 +199,10 @@ lx_root_impl() {
   LX_MAGISK=
   LX_APD=
   if [ -x "$LX_ADB/ksu/bin/ksud" ]; then LX_KSUD="$LX_ADB/ksu/bin/ksud";
-  elif [ -x "$LX_ADB/ksud" ]; then LX_KSUD="$LX_ADB/ksud";
-  fi
-  if [ -x "$LX_ADB/magisk/magisk" ]; then LX_MAGISK="$LX_ADB/magisk/magisk";
-  fi
+  elif [ -x "$LX_ADB/ksud" ]; then LX_KSUD="$LX_ADB/ksud"; fi
+  if [ -x "$LX_ADB/magisk/magisk" ]; then LX_MAGISK="$LX_ADB/magisk/magisk"; fi
   if [ -x "$LX_ADB/ap/bin/apd" ]; then LX_APD="$LX_ADB/ap/bin/apd";
-  elif [ -x "$LX_ADB/apd" ]; then LX_APD="$LX_ADB/apd";
-  fi
+  elif [ -x "$LX_ADB/apd" ]; then LX_APD="$LX_ADB/apd"; fi
 
   if [ -n "$LX_KSUD" ]; then
     LX_ROOT=kernelsu
@@ -552,4 +550,4 @@ lx_version_gt() {
   [ "$1" -gt "$2" ] 2>/dev/null
 }
 
-lx_module_version() { lx_ini_get "$MODDIR/module.prop" version 'v2.1 fix' 2>/dev/null; }
+lx_module_version() { lx_ini_get "$MODDIR/module.prop" version 'v2.1 fix 全量版' 2>/dev/null; }

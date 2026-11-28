@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# 一键隐藏 Pro v2.1 fix - 主命令入口
+# 一键隐藏 Pro v2.1 fix 全量版 - 主命令入口
 # 用法：sh bin/lx.sh <command> [args...]
 # 详见 docs 或约定文件 SPEC.md 第 5 节。
 
@@ -124,7 +124,7 @@ c_env() {
   lx_kv arch "$(lx_getprop ro.product.cpu.abi)"
   lx_kv device "$(lx_getprop ro.product.device)"
   lx_kv model "$(lx_getprop ro.product.model)"
-  lx_kv moduleVersion "$(lx_ini_get "$MODDIR/module.prop" version 'v2.1 fix')"
+  lx_kv moduleVersion "$(lx_ini_get "$MODDIR/module.prop" version 'v2.1 fix 全量版')"
   lx_kv stateDir "$LX_STATE"
   lx_kv boot "$([ "$(lx_getprop sys.boot_completed)" = "1" ] && echo 1 || echo 0)"
   lx_kv pendingReboot "$(lx_state_get pendingReboot 0)"
@@ -849,15 +849,10 @@ c_install() {
   lx_section installReport
   for _id in zygisksu hma_oss_zygisk zygisk_lsposed oh_my_keymint; do
     if [ "$_target" != "all" ] && [ "$_target" != "$_id" ]; then continue; fi
-    if [ -f "$LX_MODS/$_id/module.prop" ]; then
-      _state=active
-    elif [ -f "$LX_MODS_UPDATE/$_id/module.prop" ]; then
-      _state=staged
-    elif [ -d "$LX_MODS/$_id" ] || [ -d "$LX_MODS_UPDATE/$_id" ]; then
-      _state=broken
-    else
-      _state=missing
-    fi
+    if [ -f "$LX_MODS/$_id/module.prop" ]; then _state=active
+    elif [ -f "$LX_MODS_UPDATE/$_id/module.prop" ]; then _state=staged
+    elif [ -d "$LX_MODS/$_id" ] || [ -d "$LX_MODS_UPDATE/$_id" ]; then _state=broken
+    else _state=missing; fi
     lx_kv "$_id" "$_state:$(lx_mod_prop "$_id" version)"
   done
   lx_kv stagedCount "$(for _id in zygisksu hma_oss_zygisk zygisk_lsposed oh_my_keymint; do [ -f "$LX_MODS_UPDATE/$_id/module.prop" ] && printf '1'; done | wc -c | tr -d ' ')"
@@ -885,6 +880,26 @@ c_hma() {
         lx_b64_enc < "$_d/config.json"
         printf '\n'
       fi
+      ;;
+    template)
+      # 内置 HMA 黑白名单模板（纯 base64，供 WebUI 首次生成配置）
+      _t="$MODDIR/data/hma/config.json"
+      if [ -s "$_t" ]; then
+        lx_b64_enc < "$_t"
+        printf '\n'
+      fi
+      ;;
+    status)
+      _mgr=0
+      lx_pkg_installed org.frknkrc44.hma_oss && _mgr=1
+      _usage=0
+      _u=$(lx_timeout 15 appops get org.frknkrc44.hma_oss GET_USAGE_STATS 2>/dev/null | tr -d '\r' | head -1)
+      case "$_u" in *allow*) _usage=1 ;; esac
+      lx_section hmaStatus
+      lx_kv manager "$_mgr"
+      lx_kv usageAccess "$_usage"
+      lx_kv module "$(lx_core_installed hma_oss_zygisk && echo 1 || echo 0)"
+      lx_kv detail "$_u"
       ;;
     apply)
       lx_is_root || lx_fail 11 "需要 root 权限"
@@ -941,6 +956,47 @@ c_hma() {
       lx_log INFO "HMA 配置已应用：mode=$(lx_hma_workmode "$_d") reloaded=$_reloaded"
       printf 'DONE hma apply\n'
       ;;
+    install)
+      lx_is_root || lx_fail 11 "需要 root 权限"
+      _apk="$MODDIR/data/apps/hma-oss.apk"
+      [ -f "$_apk" ] || lx_fail 31 "模块内置 HMA-OSS APK 不存在"
+      lx_echo INFO "正在安装 HMA-OSS 管理端…"
+      _out=$(lx_timeout 180 pm install -r -d -g "$_apk" 2>&1)
+      _rc=$?
+      _out=$(printf '%s' "$_out" | tr '\n' ' ' | tr -s ' ' | cut -c1-300)
+      [ "$_rc" -eq 0 ] || lx_fail 43 "HMA-OSS 安装失败：$_out"
+      rm -f "$LX_STATE/tmp/pkglist.cache" "$LX_STATE/tmp/pkglist.stamp" 2>/dev/null || true
+      lx_echo INFO "HMA-OSS 安装完成：$_out"
+      lx_section hmaInstall
+      lx_kv package org.frknkrc44.hma_oss
+      lx_kv installed "$(lx_pkg_installed org.frknkrc44.hma_oss && echo 1 || echo 0)"
+      printf 'DONE hma install\n'
+      ;;
+    grant)
+      lx_is_root || lx_fail 11 "需要 root 权限"
+      rm -f "$LX_STATE/tmp/pkglist.cache" "$LX_STATE/tmp/pkglist.stamp" 2>/dev/null || true
+      lx_pkg_installed org.frknkrc44.hma_oss || lx_fail 30 "HMA-OSS 未安装，请先点「安装 HMA-OSS」"
+      _ok=0
+      _fail=0
+      if lx_timeout 20 appops set org.frknkrc44.hma_oss GET_USAGE_STATS allow >/dev/null 2>&1; then
+        _ok=$((_ok + 1))
+      else
+        _fail=$((_fail + 1))
+      fi
+      lx_timeout 20 appops set org.frknkrc44.hma_oss QUERY_ALL_PACKAGES allow >/dev/null 2>&1 || true
+      lx_timeout 20 pm grant org.frknkrc44.hma_oss android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+      _usage=$(lx_timeout 15 appops get org.frknkrc44.hma_oss GET_USAGE_STATS 2>/dev/null | tr -d '\r' | head -1)
+      case "$_usage" in *allow*) _granted=1 ;; *) _granted=0 ;; esac
+      [ "$_granted" = "1" ] || _fail=$((_fail + 1))
+      lx_section hmaGrant
+      lx_kv usageAccess "$_granted"
+      lx_kv detail "$_usage"
+      lx_kv ok "$_ok"
+      lx_kv failed "$_fail"
+      [ "$_granted" = "1" ] || lx_fail 44 "使用情况访问未授予，请手动在系统设置里给 HMA-OSS 开启"
+      lx_echo INFO "HMA-OSS 权限已配置：使用情况访问已允许"
+      printf 'DONE hma grant\n'
+      ;;
     restore)
       _id=${2:-}
       lx_root_impl
@@ -991,6 +1047,26 @@ c_zn() {
   _zd="$LX_MODS/zygisksu/bin/zygiskd"
   [ -x "$_zd" ] || lx_fail 30 "Zygisk Next 未安装或未激活"
   case "$_sub" in
+    recommended)
+      # 用户指定：仅还原挂载 + 匿名内存 + Zygisk Next 自带链接器
+      lx_timeout 15 "$_zd" memory-type anonymous >/dev/null 2>&1 || lx_fail 40 "设置失败：memory-type"
+      lx_conf_set znMemory anonymous
+      lx_timeout 15 "$_zd" linker 1 >/dev/null 2>&1 || lx_fail 40 "设置失败：linker"
+      lx_conf_set znLinker 1
+      lx_timeout 15 "$_zd" denylist-policy default >/dev/null 2>&1 || lx_fail 40 "设置失败：denylist-policy"
+      lx_conf_set znDenylist default
+      lx_timeout 15 "$_zd" enforce-denylist just_umount >/dev/null 2>&1 || lx_fail 40 "设置失败：enforce-denylist"
+      lx_conf_set znEnforce just_umount
+      lx_echo INFO "Zygisk Next 已应用推荐设置：默认排除策略 + 仅还原挂载 + 匿名内存 + 内置 linker"
+      lx_section zn
+      lx_kv key recommended
+      lx_kv memory anonymous
+      lx_kv linker 1
+      lx_kv denylist default
+      lx_kv enforce just_umount
+      printf 'DONE zn\n'
+      return 0
+      ;;
     memory)
       case "$_val" in anonymous|default) ;; *) lx_fail 12 "memory 只接受 anonymous/default" ;; esac
       lx_timeout 15 "$_zd" memory-type "$_val" >/dev/null 2>&1 || lx_fail 40 "设置失败：memory-type"
@@ -1004,6 +1080,7 @@ c_zn() {
     denylist)
       case "$_val" in whitelist|default) ;; *) lx_fail 12 "denylist 只接受 whitelist/default" ;; esac
       lx_timeout 15 "$_zd" denylist-policy "$_val" >/dev/null 2>&1 || lx_fail 40 "设置失败：denylist-policy"
+      lx_conf_set znDenylist "$_val"
       ;;
     enforce)
       case "$_val" in disabled|enabled|just_umount) ;; *) lx_fail 12 "enforce 只接受 disabled/enabled/just_umount" ;; esac
@@ -1024,6 +1101,123 @@ c_zn() {
   lx_kv key "$_sub"
   lx_kv value "$_val"
   printf 'DONE zn\n'
+}
+
+# ---------- 一键下载内置资源 ----------
+c_download() {
+  _mode=${1:-all}
+  _dest="$LX_EXPORT_DIR"
+  mkdir -p "$_dest" 2>/dev/null || lx_fail 33 "无法创建下载目录：$_dest"
+  _n=0
+  _bad=0
+  _bytes=0
+
+  _dl_copy() {
+    _s="$1"
+    _sub="$2"
+    if [ ! -f "$_s" ]; then
+      lx_log WARN "download: 缺少 $_s"
+      _bad=$((_bad + 1))
+      return 1
+    fi
+    if [ -n "$_sub" ]; then
+      mkdir -p "$_dest/$_sub" 2>/dev/null || true
+      _d="$_dest/$_sub/$(basename "$_s")"
+    else
+      _d="$_dest/$(basename "$_s")"
+    fi
+    if cp -f "$_s" "$_d" 2>/dev/null; then
+      _n=$((_n + 1))
+      _sz=$(lx_size "$_d")
+      _bytes=$((_bytes + ${_sz:-0}))
+      lx_log INFO "download: $_d (${_sz:-0} B)"
+      return 0
+    fi
+    lx_log WARN "download: 复制失败 $_s -> $_d"
+    _bad=$((_bad + 1))
+    return 1
+  }
+
+  _dl_hma() { _dl_copy "$MODDIR/data/apps/hma-oss.apk" "" || true; }
+  _dl_detect() {
+    _k=0
+    for _f in "$MODDIR"/data/detect/*.apk; do
+      [ -f "$_f" ] || continue
+      _dl_copy "$_f" "检测软件" || true
+      _k=$((_k + 1))
+    done
+    [ "$_k" -gt 0 ] || { lx_log WARN "download: 没有检测软件"; _bad=$((_bad + 1)); }
+  }
+  _dl_payload() {
+    _k=0
+    for _f in "$MODDIR"/zips/*.zip; do
+      [ -f "$_f" ] || continue
+      _dl_copy "$_f" "模块安装包" || true
+      _k=$((_k + 1))
+    done
+    [ "$_k" -gt 0 ] || { lx_log WARN "download: 没有组件安装包"; _bad=$((_bad + 1)); }
+  }
+  _dl_config() {
+    [ -f "$MODDIR/data/keybox-default.xml" ] && _dl_copy "$MODDIR/data/keybox-default.xml" "配置" || true
+    [ -f "$MODDIR/data/hma/config.json" ] && _dl_copy "$MODDIR/data/hma/config.json" "配置" || true
+    [ -f "$MODDIR/data/detector-apps.ini" ] && _dl_copy "$MODDIR/data/detector-apps.ini" "配置" || true
+  }
+  _dl_source() {
+    if [ -f "$MODDIR/data/source.zip" ]; then
+      _dl_copy "$MODDIR/data/source.zip" "源码" || true
+    else
+      lx_log WARN "download: 没有 data/source.zip"
+      _bad=$((_bad + 1))
+    fi
+  }
+  _dl_readme() {
+    _r="$_dest/说明.txt"
+    cat > "$_r" 2>/dev/null <<EOF
+一键隐藏 Pro v2.1 fix 全量版 资源包
+生成时间：$(lx_now)
+
+目录说明：
+  hma-oss.apk       HMA-OSS 管理端（UID3.1）
+  检测软件/          7 个检测 APK（Luna、Hunter、Native Test、小骨、春秋、Applist、Duck）
+  模块安装包/        内置组件 zip（Zygisk Next / HMA-OSS / LSPosed / OhMyKeymint / PIF）
+  配置/              keybox.xml、HMA-OSS config.json、detector-apps.ini
+  源码/              模块源码 zip
+
+怎么用：
+  1. 先刷 一键隐藏Pro-v2.1-fix-全量包.zip，重启
+  2. 在 KernelSU / HuijuiSU 模块页打开「一键隐藏 Pro」WebUI
+  3. 组件页点「一键补装」，隐藏页应用配置
+  4. 需要手动装 APK 时，直接从本目录点开安装
+
+注意：检测软件和 keybox 仅用于自测环境，请遵守当地法律法规。
+EOF
+    [ -f "$_r" ] && _n=$((_n + 1))
+  }
+
+  case "$_mode" in
+    all)
+      _dl_hma
+      _dl_detect
+      _dl_payload
+      _dl_config
+      _dl_source
+      _dl_readme
+      ;;
+    hma) _dl_hma ;;
+    detect) _dl_detect ;;
+    payload) _dl_payload ;;
+    config) _dl_config ;;
+    source) _dl_source ;;
+    *) lx_fail 12 "用法：download [all|hma|detect|payload|config|source]" ;;
+  esac
+
+  lx_section download
+  lx_kv path "$_dest"
+  lx_kv count "$_n"
+  lx_kv failed "$_bad"
+  lx_kv bytes "$_bytes"
+  lx_echo INFO "下载完成：$_n 个文件，失败 $_bad 个，目录 $_dest"
+  printf 'DONE download\n'
 }
 
 # ---------- KernelSU feature ----------
@@ -1299,7 +1493,7 @@ c_export() {
   {
     printf '{\n'
     printf '  "format": "oneclickhide.pro",\n'
-    printf '  "version": "%s",\n' "$(lx_ini_get "$MODDIR/module.prop" version 'v2.1 fix')"
+    printf '  "version": "%s",\n' "$(lx_ini_get "$MODDIR/module.prop" version 'v2.1 fix 全量版')"
     printf '  "exportedAt": "%s",\n' "$(lx_now)"
     printf '  "config": {\n'
     _first=1
@@ -1444,8 +1638,17 @@ c_boot() {
   if [ -s "$LX_STATE/hma_last.json" ] && lx_core_installed hma_oss_zygisk; then
     ( c_hma apply ) >> "$LX_BOOTLOG" 2>&1 || lx_log WARN "开机应用 HMA 配置失败"
   fi
-  _mem=$(lx_conf_get znMemory "")
-  [ -n "$_mem" ] && ( c_zn memory "$_mem" >> "$LX_BOOTLOG" 2>&1 ) || true
+  # 开机重新应用 ZN 推荐值（仅还原挂载 / 匿名内存 / 内置 linker）
+  if [ -x "$LX_MODS/zygisksu/bin/zygiskd" ]; then
+    _mem=$(lx_conf_get znMemory anonymous)
+    _lnk=$(lx_conf_get znLinker 1)
+    _dny=$(lx_conf_get znDenylist default)
+    _enf=$(lx_conf_get znEnforce just_umount)
+    [ -n "$_mem" ] && ( c_zn memory "$_mem" >> "$LX_BOOTLOG" 2>&1 ) || true
+    [ -n "$_lnk" ] && ( c_zn linker "$_lnk" >> "$LX_BOOTLOG" 2>&1 ) || true
+    [ -n "$_dny" ] && ( c_zn denylist "$_dny" >> "$LX_BOOTLOG" 2>&1 ) || true
+    [ -n "$_enf" ] && ( c_zn enforce "$_enf" >> "$LX_BOOTLOG" 2>&1 ) || true
+  fi
   lx_state_set lastBootApply "$(lx_now)"
   _staged=0
   for _id in zygisksu hma_oss_zygisk zygisk_lsposed oh_my_keymint; do
@@ -1469,12 +1672,13 @@ c_init() {
 
 c_help() {
   cat <<'EOF'
-一键隐藏 Pro v2.1 fix - lx.sh 命令
+一键隐藏 Pro v2.1 fix 全量版 - lx.sh 命令
   只读：
     env / cores / hide / detect / apps / targets / keybox / files <dir> [ext]
     log [n] / config-get / b64-read <path> / selfcheck / ksufeat / job list
   写操作：
     install <id|all> [--force]     安装/升级内置组件
+    download [all|hma|detect|payload|config|source]  复制内置资源到下载目录
     hma dump|apply|restore <id>|targets-refresh
     zn set memory|linker|denylist|enforce|klog <value>
     ksu feature <id> <0|1> / wireless <0|1> [--all]
@@ -1623,6 +1827,7 @@ dispatch() {
     b64-write) c_b64write "$@" ;;
     selfcheck) c_selfcheck ;;
     install) c_install "$@" ;;
+    download) c_download "$@" ;;
     hma) c_hma "$@" ;;
     zn) c_zn "$@" ;;
     ksufeat) c_ksufeat ;;

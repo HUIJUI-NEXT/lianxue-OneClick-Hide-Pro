@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# 一键隐藏 Pro v2.1 fix - 安装脚本
+# 一键隐藏 Pro v2.1 fix 全量版 - 安装脚本
 # 兼容 KernelSU / Magisk / APatch 的模块安装协议（不设置 SKIPUNZIP，由安装器解压全部文件）
 
 # shellcheck disable=SC2034,SC3043
@@ -17,6 +17,12 @@ if [ "$ARCH" != "arm64" ] && [ "$ARCH" != "arm64-v8a" ]; then
   abort "! 内置组件包仅支持 arm64，当前架构：$ARCH"
 fi
 ui_print "- 设备架构：$ARCH"
+
+# 旧模块共存提醒（不自动删除，避免误删用户数据）
+if [ -d /data/adb/modules/hide_bundle ]; then
+  ui_print "! 检测到旧模块 hide_bundle（v1.4）"
+  ui_print "! 两个模块同时启用会重复修改 HMA / keybox，建议先卸载旧模块并重启"
+fi
 
 # ---------- 检查必需文件 ----------
 for _f in bin/lx.sh bin/lib.sh webroot/index.html data/detector-apps.ini data/cores.ini; do
@@ -66,8 +72,8 @@ fi
 [ -f "$LX_STATE/log/install.log" ] || : > "$LX_STATE/log/install.log"
 printf '[%s] 模块安装到 %s，版本 %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$MODPATH" "$(grep_prop version "$MODPATH/module.prop")" >> "$LX_STATE/log/install.log" 2>/dev/null || true
 
-# 说明：这里刻意不请求「热刷入」。模块包含开机脚本与 WebUI，
-# 统一要求「刷完重启一次」，避免不同管理器的热刷入实现差异导致
+# 说明：刻意不请求「热刷入」。模块包含开机脚本与 WebUI，
+# 统一要求「刷完重启一次」，避免不同管理器的热刷入差异导致
 # WebUI 打不开 / 组件状态错乱。
 
 ui_print " "

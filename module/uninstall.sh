@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# 一键隐藏 Pro v2.1 fix - 卸载脚本
+# 一键隐藏 Pro v2.1 fix 全量版 - 卸载脚本
 # 只清理本模块自己的状态目录；不碰组件模块、HMA/OMK 配置和用户数据。
 # shellcheck disable=SC3043
 
