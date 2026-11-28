@@ -59,7 +59,10 @@ def zip_info(rel: str, mode: int, compress: int) -> zipfile.ZipInfo:
 
 
 def file_mode(rel: str) -> int:
-    if rel.startswith("bin/") or rel.endswith(".sh"):
+    if (rel.startswith("bin/") or rel.endswith(".sh")
+            or rel.startswith("tests/fakebin/")
+            or rel.startswith("scripts/")
+            or rel.startswith("module/bin/")):
         return 0o755
     if rel in ("META-INF/com/google/android/update-binary",
                "META-INF/com/google/android/updater-script"):
