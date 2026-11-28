@@ -1,0 +1,5 @@
+#!/bin/sh
+# Fake monkey: logs the invocation, no UI interaction.
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+[ -n "${FAKE_MONKEY_MARKER:-}" ] && printf '%s\n' "$*" >> "$FAKE_MONKEY_MARKER"
+exit 0

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Fake pidof: matches process names against $FAKE_PROCESSES (one cmdline per line).
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+[ $# -ge 1 ] || exit 1
+[ -n "${FAKE_PROCESSES:-}" ] && [ -f "$FAKE_PROCESSES" ] || exit 1
+_n=0
+for _name in "$@"; do
+  _pids=$(grep -nF -- "$_name" "$FAKE_PROCESSES" 2>/dev/null | cut -d: -f1)
+  if [ -n "$_pids" ]; then
+    printf '%s\n' "$_pids" | tr '\n' ' '
+    _n=1
+  fi
+done
+[ "$_n" -eq 1 ] || exit 1
+printf '\n'
+exit 0

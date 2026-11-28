@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    name: Shell / JS 静态检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+
+      - name: shellcheck
+        run: |
+          shellcheck -s sh module/*.sh module/bin/*.sh
+          shellcheck -s sh tests/run.sh tests/lib/common.sh tests/cases/*.sh tests/fakebin/*
+          shellcheck -s bash scripts/*.sh
+
+      - name: shell syntax
+        run: |
+          for f in module/*.sh module/bin/*.sh tests/run.sh tests/lib/common.sh tests/cases/*.sh; do
+            sh -n "$f" || exit 1
+          done
+          for f in scripts/*.sh; do bash -n "$f" || exit 1; done
+
+      - name: node syntax + offline check
+        run: |
+          node --check module/webroot/app.js
+          if grep -RIn --include='*.js' --include='*.css' --include='*.html' -E 'https?://' module/webroot | grep -v 'w3.org'; then
+            echo '!! WebUI 不应包含外部资源引用'; exit 1
+          fi
+
+  webui:
+    name: WebUI jsdom 演示模式冒烟
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install jsdom
+        run: npm install --prefix "$RUNNER_TEMP/qa" jsdom
+      - name: Smoke test
+        run: JSDOM_PATH="$RUNNER_TEMP/qa/node_modules/jsdom" node tests/ui-smoke.mjs
+
+  # 说明：完整 88 例契约测试需要 4 个第三方组件 zip 与自备 keybox（仓库不包含），
+  # 因此不在 CI 里跑；贡献者本地执行 `bash scripts/prepare-components.sh && bash tests/run.sh`。

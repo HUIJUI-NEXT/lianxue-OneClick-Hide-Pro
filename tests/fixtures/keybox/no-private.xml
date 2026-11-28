@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AndroidAttestation>
+  <Keybox DeviceID="deadbeefdeadbeefdeadbeefdeadbeef">
+    <Key algorithm="ecdsa">
+      <CertificateChain>
+        <NumberOfCertificates>1</NumberOfCertificates>
+        <Certificate format="pem">-----BEGIN CERTIFICATE-----
+MIIB8jCCAZigAwIBAgIRALsNg/oqR6Gu
+-----END CERTIFICATE-----
+        </Certificate>
+      </CertificateChain>
+    </Key>
+  </Keybox>
+</AndroidAttestation>

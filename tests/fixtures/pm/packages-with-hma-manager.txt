@@ -1,0 +1,7 @@
+icu.nullptr.applistdetector
+com.zhenxi.hunter
+luna.safe.luna
+org.frknkrc44.hma_oss
+com.tencent.mm
+org.telegram.messenger
+com.example.game

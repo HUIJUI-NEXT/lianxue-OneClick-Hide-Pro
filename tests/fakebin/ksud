@@ -1,0 +1,62 @@
+#!/bin/sh
+# Fake ksud (KernelSU CLI).
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+impl=${FAKE_ROOT_IMPL:-kernelsu}
+if [ "$impl" != "kernelsu" ]; then
+  case "$1" in
+    --version|-v|version) echo "ksud: inaccessible or not found" >&2 ;;
+  esac
+  exit 127
+fi
+
+fake_install() {
+  zip=$1
+  [ -f "$zip" ] || { echo "! file not found: $zip" >&2; exit 1; }
+  if [ -n "${FAKE_KSUD_FAIL_MATCH:-}" ]; then
+    case "$zip" in *"$FAKE_KSUD_FAIL_MATCH"*) echo "! simulated install failure: $zip" >&2; exit 1 ;; esac
+  fi
+  [ "${FAKE_KSUD_INSTALL_FAIL:-0}" = "1" ] && { echo "! simulated ksud failure" >&2; exit 1; }
+  prop=$(unzip -p "$zip" module.prop 2>/dev/null)
+  if [ -z "$prop" ] && command -v 7z >/dev/null 2>&1; then
+    prop=$(7z e -so "$zip" module.prop 2>/dev/null)
+  fi
+  [ -n "$prop" ] || { echo "! corrupt zip: $zip" >&2; exit 1; }
+  id=$(printf '%s\n' "$prop" | sed -n 's/^id=//p' | head -n 1)
+  [ -n "$id" ] || { echo "! zip has no module id" >&2; exit 1; }
+  dir="${LX_MODS:-/data/adb/modules}/$id"
+  mkdir -p "$dir" || exit 1
+  printf '%s\n' "$prop" > "$dir/module.prop"
+  if [ "${FAKE_EXTRACT_MANAGER:-1}" = "1" ]; then
+    unzip -p "$zip" manager.apk > "$dir/manager.apk" 2>/dev/null || true
+    if [ ! -s "$dir/manager.apk" ] && command -v 7z >/dev/null 2>&1; then
+      rm -f "$dir/manager.apk"
+      7z e -so "$zip" manager.apk > "$dir/manager.apk" 2>/dev/null || true
+    fi
+  fi
+  echo "- Installing module $id"
+  exit 0
+}
+
+[ $# -eq 0 ] && { echo "ksud: missing command" >&2; exit 1; }
+case "$1" in
+  --version|-v|version) echo "KernelSU 1.0.2 (12000)"; exit 0 ;;
+  module)
+    case "$2" in
+      install) [ -n "${3:-}" ] || { echo "ksud module install: missing zip" >&2; exit 1; }; fake_install "$3" ;;
+      uninstall) exit 0 ;;
+      *) echo "ksud module: unsupported op $2" >&2; exit 1 ;;
+    esac ;;
+  feature)
+    case "$2" in
+      list|ls)
+        if [ -n "${FAKE_KSUD_FEATURES_FILE:-}" ] && [ -f "$FAKE_KSUD_FEATURES_FILE" ]; then
+          cat "$FAKE_KSUD_FEATURES_FILE"
+        else
+          printf '%s\n' ${FAKE_KSUD_FEATURES:-selinux_hide sulog adb_root kernel_umount}
+        fi
+        exit 0 ;;
+      set|enable|disable) exit 0 ;;
+      *) exit 1 ;;
+    esac ;;
+  *) echo "ksud: unsupported fake command: $*" >&2; exit 1 ;;
+esac

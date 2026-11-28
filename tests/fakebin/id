@@ -1,0 +1,12 @@
+#!/bin/sh
+# Fake id: lets tests simulate a non-root caller with FAKE_UID.
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+uid=${FAKE_UID:-0}
+gid=${FAKE_GID:-$uid}
+case "$1" in
+  -u) echo "$uid" ;;
+  -g) echo "$gid" ;;
+  -G) echo "$gid" ;;
+  *) echo "uid=$uid gid=$gid groups=$gid" ;;
+esac
+exit 0

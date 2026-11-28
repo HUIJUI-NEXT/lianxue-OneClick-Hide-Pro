@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  一键隐藏 Pro · keybox 占位说明
+  ============================================================
+  构建完整刷入包前，请把你的 keybox 放到本目录并命名为：
+
+      module/data/keybox-default.xml
+
+  本仓库【不包含】任何可用 keybox 或私钥，原因：
+   1) keybox 内含 EC/RSA 私钥，一旦公开等于把设备指纹交给所有人；
+   2) keybox 通常来自设备/厂商，分发可能违反其许可与当地法律。
+
+  自己获取 keybox 的正当来源：
+   - 你自己设备导出的 keybox（需已解锁并具备相应能力）；
+   - 你在可信渠道合法获得的 keybox；
+   - 不使用内置 keybox：删除 data/keybox-default.xml 后，
+     构建会跳过内置 keybox，WebUI 里的「使用内置 keybox」按钮会提示不可用，
+     其余功能（HMA 隐藏 / ZN 强化 / 组件安装）完全正常。
+
+  安全提醒：keybox 泄露后任何人都能冒充该证书链，请勿上传到任何仓库、网盘或聊天群。
+-->
+<AndroidAttestation>
+  <NumberOfKeyboxes>0</NumberOfKeyboxes>
+</AndroidAttestation>

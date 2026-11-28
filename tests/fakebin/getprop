@@ -1,0 +1,31 @@
+#!/bin/sh
+# Fake getprop: values from $FAKE_PROPS_FILE (k=v per line), then env, then builtin defaults.
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+[ -n "${FAKE_GETPROP_EXIT:-}" ] && exit "$FAKE_GETPROP_EXIT"
+prop=$1
+if [ -n "${FAKE_PROPS_FILE:-}" ] && [ -f "$FAKE_PROPS_FILE" ] && [ -n "$prop" ]; then
+  value=$(awk -F= -v want="$prop" '$1==want { sub(/^[^=]*=/,""); print; exit }' "$FAKE_PROPS_FILE")
+  if [ -n "$value" ]; then printf '%s\n' "$value"; exit 0; fi
+fi
+case "$prop" in
+  ro.build.version.sdk)            printf '%s\n' "${FAKE_SDK:-34}" ;;
+  ro.build.version.release)        printf '%s\n' "${FAKE_ANDROID:-14}" ;;
+  ro.product.cpu.abi)              printf '%s\n' "${FAKE_ABI:-arm64-v8a}" ;;
+  ro.product.cpu.abilist)          printf '%s\n' "${FAKE_ABI:-arm64-v8a},armeabi-v7a" ;;
+  ro.product.model)                printf '%s\n' "${FAKE_MODEL:-Pixel 8 Pro}" ;;
+  ro.product.device)               printf '%s\n' "${FAKE_DEVICE:-husky}" ;;
+  ro.build.version.incremental)    echo "12000000" ;;
+  ro.build.version.security_patch) echo "2025-06-05" ;;
+  ro.boot.verifiedbootstate)       echo "green" ;;
+  ro.boot.flash.locked)            echo "1" ;;
+  ro.secure)                       echo "1" ;;
+  ro.debuggable)                   echo "0" ;;
+  ro.boot.warranty_bit)            echo "0" ;;
+  ro.warranty_bit)                 echo "0" ;;
+  ro.build.type)                   echo "user" ;;
+  ro.build.tags)                   echo "release-keys" ;;
+  sys.boot_completed)              echo "1" ;;
+  init.svc.*)                      echo "running" ;;
+  *)                               echo "" ;;
+esac
+exit 0

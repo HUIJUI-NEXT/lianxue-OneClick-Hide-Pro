@@ -1,0 +1,8 @@
+#!/bin/sh
+# Fake appops: read/write are logged; no real permission is changed.
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+case "$1" in
+  get) echo "allow" ;;
+  *) echo "appops: fake $*" ;;
+esac
+exit 0

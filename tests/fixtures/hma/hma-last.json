@@ -1,0 +1,38 @@
+{
+  "configVersion": 95,
+  "detailLog": false,
+  "errorOnlyLog": true,
+  "maxLogSize": 256,
+  "forceMountData": true,
+  "skipSystemAppDataIsolation": true,
+  "altAppDataIsolation": false,
+  "altVoldAppDataIsolation": false,
+  "disableActivityLaunchProtection": false,
+  "templates": [],
+  "settingsTemplates": [{ "name": "dev_options", "enabled": true }],
+  "disabledHooks": [],
+  "ignoredPackagesForPresets": [],
+  "defaultConfig": {},
+  "scope": {
+    "icu.nullptr.applistdetector": {
+      "useWhitelist": false,
+      "excludeSystemApps": true,
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "applyPresets": ["detector_apps"],
+      "applySettingsPresets": ["dev_options"],
+      "applyTemplates": [],
+      "extraAppList": []
+    },
+    "com.zhenxi.hunter": {
+      "useWhitelist": false,
+      "excludeSystemApps": true,
+      "hideInstallationSource": true,
+      "hideSystemInstallationSource": true,
+      "applyPresets": ["detector_apps"],
+      "applySettingsPresets": ["dev_options"],
+      "applyTemplates": [],
+      "extraAppList": []
+    }
+  }
+}

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Fake lspctl (LSPosed control CLI).
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+case "$1" in
+  --version|-v|version) echo "LSPosed 2.2.1 (7912)" ;;
+  modules|list)
+    if [ -n "${FAKE_LSP_MODULES_FILE:-}" ] && [ -f "$FAKE_LSP_MODULES_FILE" ]; then cat "$FAKE_LSP_MODULES_FILE"; else printf '%s\n' ${FAKE_LSP_MODULES:-module.one module.two module.three}; fi ;;
+  stop) echo "stopped" ;;
+  *) exit 0 ;;
+esac
+exit 0

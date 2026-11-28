@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AndroidAttestation>
+  <NumberOfKeyboxes>1</NumberOfKeyboxes>
+  <Key algorithm="ecdsa">
+    <PrivateKey format="pem">-----BEGIN EC PRIVATE KEY-----
+MHcCAQEEIKxuzv5tkSIxNTGsd7El5bDzDB0FyBJ4HbxdqMMiTaGQoAoGCCqGSM49
+-----END EC PRIVATE KEY-----
+    </PrivateKey>
+    <Certificate format="pem">-----BEGIN CERTIFICATE-----
+MIIB8jCCAZigAwIBAgIRALsNg/oqR6Gu
+-----END CERTIFICATE-----
+  </Key>
+</AndroidAttestation>

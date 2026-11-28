@@ -1,0 +1,16 @@
+#!/bin/sh
+# Fake pgrep: matches patterns against $FAKE_PROCESSES (one cmdline per line).
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+pat=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -f|-a|-l|-x|-u|-n|-o) shift ;;
+    -*) shift ;;
+    *) pat=$1; break ;;
+  esac
+done
+[ -n "$pat" ] || exit 1
+[ -n "${FAKE_PROCESSES:-}" ] && [ -f "$FAKE_PROCESSES" ] || exit 1
+grep -nF -- "$pat" "$FAKE_PROCESSES" 2>/dev/null | cut -d: -f1
+grep -qF -- "$pat" "$FAKE_PROCESSES" 2>/dev/null || exit 1
+exit 0

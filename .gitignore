@@ -1,0 +1,23 @@
+# ---------- 构建产物 ----------
+/dist/
+*.zip
+!/module/zips/.gitkeep
+!/tests/fixtures/**/*.zip
+
+# ---------- 第三方组件（版权/体积原因不随仓库分发） ----------
+/module/zips/*.zip
+/module/data/cores.ini
+
+# ---------- 私钥 / 敏感数据（绝对不要提交） ----------
+/module/data/keybox-default.xml
+*.keybox.xml
+*.pem
+*.jks
+*.keystore
+
+# ---------- 运行时/测试产物 ----------
+/tests/tmp/
+/tests/node_modules/
+/package/
+*.log
+.DS_Store

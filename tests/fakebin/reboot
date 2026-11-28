@@ -1,0 +1,6 @@
+#!/bin/sh
+# Fake reboot: records the attempt, never reboots the host.
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+[ -n "${FAKE_REBOOT_MARKER:-}" ] && : > "$FAKE_REBOOT_MARKER"
+echo "reboot requested (fake)"
+exit 0

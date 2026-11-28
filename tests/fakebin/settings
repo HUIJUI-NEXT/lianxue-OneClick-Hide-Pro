@@ -1,0 +1,20 @@
+#!/bin/sh
+# Fake settings (global/secure/system namespace key-value store).
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+db=${FAKE_SETTINGS_DB:-}
+case "$1" in
+  get)
+    [ -n "$db" ] && [ -f "$db" ] && awk -F= -v k="$2.$3" '$1==k { sub(/^[^=]*=/,""); print; exit }' "$db"
+    exit 0 ;;
+  put)
+    [ -n "$db" ] || exit 0
+    tmp="$db.tmp.$$"
+    if [ -f "$db" ]; then grep -v "^$2.$3=" "$db" > "$tmp" 2>/dev/null || true; else : > "$tmp"; fi
+    printf '%s=%s\n' "$2.$3" "$4" >> "$tmp"
+    mv -f "$tmp" "$db"
+    exit 0 ;;
+  delete)
+    [ -n "$db" ] && [ -f "$db" ] && { grep -v "^$2.$3=" "$db" > "$db.tmp.$$" 2>/dev/null || true; mv -f "$db.tmp.$$" "$db"; }
+    exit 0 ;;
+  *) exit 0 ;;
+esac

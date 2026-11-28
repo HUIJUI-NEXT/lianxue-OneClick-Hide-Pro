@@ -1,0 +1,16 @@
+#!/bin/sh
+# Fake timeout: delegates to the real coreutils timeout (keeps PATH fakebin for children).
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+[ "${FAKE_TIMEOUT_SIMULATE:-0}" = "124" ] && exit 124
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -s|-k) shift 2 ;;
+    --) shift; break ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+secs=$1
+shift
+[ -x /usr/bin/timeout ] || exec "$@"
+exec /usr/bin/timeout "$secs" "$@"

@@ -1,0 +1,34 @@
+#!/bin/sh
+# Fake pm (package manager).
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+[ -n "${FAKE_PM_EXIT:-}" ] && exit "$FAKE_PM_EXIT"
+case "$1" in
+  list)
+    case "$2" in
+      packages)
+        if [ -n "${FAKE_PM_PACKAGES:-}" ] && [ -f "$FAKE_PM_PACKAGES" ]; then
+          sed 's/^/package:/' "$FAKE_PM_PACKAGES"
+        fi
+        exit 0 ;;
+      users) printf 'Users:\n\tUserInfo{0:Owner:13}\n'; exit 0 ;;
+      *) exit 0 ;;
+    esac ;;
+  path)
+    shift
+    pkg=""
+    for a in "$@"; do case "$a" in -*) ;; *) pkg=$a ;; esac; done
+    if [ -n "${FAKE_PM_APK_DIR:-}" ] && [ -n "$pkg" ] && [ -f "$FAKE_PM_APK_DIR/$pkg.apk" ]; then
+      echo "package:$FAKE_PM_APK_DIR/$pkg.apk"
+      exit 0
+    fi
+    exit 1 ;;
+  install)
+    [ "${FAKE_PM_INSTALL_FAIL:-0}" = "1" ] && { echo "Failure [INSTALL_FAILED_TEST]" >&2; exit 1; }
+    echo "Success"
+    exit 0 ;;
+  uninstall)
+    [ "${FAKE_PM_UNINSTALL_FAIL:-0}" = "1" ] && { echo "Failure" >&2; exit 1; }
+    echo "Success"
+    exit 0 ;;
+  *) exit 0 ;;
+esac

@@ -1,0 +1,47 @@
+{
+  "configVersion": 95,
+  "detailLog": true,
+  "errorOnlyLog": false,
+  "maxLogSize": 512,
+  "forceMountData": false,
+  "skipSystemAppDataIsolation": false,
+  "altAppDataIsolation": true,
+  "altVoldAppDataIsolation": true,
+  "disableActivityLaunchProtection": true,
+  "templates": [
+    {
+      "name": "existing-template-A",
+      "config": { "useWhitelist": false, "applyPresets": ["root_apps"], "extraAppList": [] },
+      "apps": ["com.example.templateapp"]
+    }
+  ],
+  "settingsTemplates": [
+    { "name": "dev_options", "enabled": true },
+    { "name": "hide_developer", "enabled": false }
+  ],
+  "disabledHooks": ["hook.example.one", "hook.example.two"],
+  "ignoredPackagesForPresets": ["com.example.ignored"],
+  "defaultConfig": { "applyPresets": ["root_apps"], "useWhitelist": false },
+  "scope": {
+    "com.tencent.mm": {
+      "useWhitelist": true,
+      "excludeSystemApps": false,
+      "hideInstallationSource": false,
+      "hideSystemInstallationSource": false,
+      "applyPresets": ["detector_apps"],
+      "applySettingsPresets": [],
+      "applyTemplates": ["existing-template-A"],
+      "extraAppList": ["com.example.old"],
+      "futureField": "keep-me"
+    },
+    "org.telegram.messenger": {
+      "useWhitelist": false,
+      "excludeSystemApps": true,
+      "hideInstallationSource": true,
+      "applyPresets": ["root_apps", "xposed"],
+      "applyTemplates": [],
+      "extraAppList": []
+    }
+  },
+  "futureTopLevel": { "nested": [1, 2, 3], "note": "保留未知字段" }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Keybox DeviceID="bb0d83fa2a47a1ae54c8c359778aaf35">
+  <Key algorithm="ecdsa">
+    <PrivateKey format="pem">-----BEGIN EC PRIVATE KEY-----
+MHcCAQEEIKxuzv5tkSIxNTGsd7El5bDzDB0FyBJ4HbxdqMMiTaGQoAoGCCqGSM49
+AwEHoUQDQgAEFD8QIPmhsWZtb9izQwGx/3Yzl6lLGG/1y3qRCtKJn+3lXjhMw1j2
+6lK6sskuDqiUapowi9FHxxTzEP2IFxo7tg==
+-----END EC PRIVATE KEY-----
+    </PrivateKey>
+    <CertificateChain>
+      <NumberOfCertificates>1</NumberOfCertificates>
+      <Certificate format="pem">-----BEGIN CERTIFICATE-----
+MIIB8jCCAZigAwIBAgIRALsNg/oqR6Gu
+-----END CERTIFICATE-----
+      </Certificate>
+    </CertificateChain>
+  </Key>
+</Keybox>

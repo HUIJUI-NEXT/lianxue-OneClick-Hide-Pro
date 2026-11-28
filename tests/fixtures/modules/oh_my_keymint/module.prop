@@ -1,0 +1,7 @@
+id=oh_my_keymint
+name=OhMyKeymint-R1-1.3.6-269-bdb8898
+version=V1.3.6（269-bdb8898）
+versionCode=269
+author=James Clef,ITxiao6666,浅笑呐
+description=OhMyKeymint-R1-1.3.6-269-bdb8898 等待开机自检
+updateJson=https://raw.githubusercontent.com/qianxiao88/OhMyKeymint-R1/changelog/update.json

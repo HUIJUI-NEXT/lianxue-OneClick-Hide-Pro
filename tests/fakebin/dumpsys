@@ -1,0 +1,28 @@
+#!/bin/sh
+# Fake dumpsys: minimal canned output.
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+case "$1" in
+  battery)
+    cat <<'BAT'
+Current Battery Service state:
+  AC powered: false
+  USB powered: true
+  status: 2
+  health: 2
+  level: 87
+  temperature: 315
+BAT
+    ;;
+  package)
+    pkg=$2
+    if [ -n "${FAKE_PM_APK_DIR:-}" ] && [ -f "$FAKE_PM_APK_DIR/$pkg.apk" ]; then
+      echo "Packages:"
+      echo "  Package [$pkg] (abc123):"
+      echo "    versionCode=100 versionName=1.0"
+    else
+      echo "Unable to find package: $pkg"
+    fi
+    ;;
+  *) echo "fake dumpsys: $*" ;;
+esac
+exit 0

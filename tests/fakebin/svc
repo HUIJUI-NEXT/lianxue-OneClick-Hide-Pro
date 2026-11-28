@@ -1,0 +1,8 @@
+#!/bin/sh
+# Fake svc: power reboot only marks the reboot marker, never reboots the host.
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+if [ "$1" = "power" ] && [ "$2" = "reboot" ]; then
+  [ -n "${FAKE_REBOOT_MARKER:-}" ] && : > "$FAKE_REBOOT_MARKER"
+  echo "svc: power reboot requested (fake)"
+fi
+exit 0

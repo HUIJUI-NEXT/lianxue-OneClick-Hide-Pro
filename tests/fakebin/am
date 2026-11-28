@@ -1,0 +1,5 @@
+#!/bin/sh
+# Fake am (activity manager): logs the intent, never actually launches anything.
+printf '%s\t%s\n' "${0##*/}" "$*" >> "${FAKE_LOG:-/dev/null}" 2>/dev/null || true
+[ -n "${FAKE_AM_MARKER:-}" ] && printf '%s\n' "$*" >> "$FAKE_AM_MARKER"
+exit 0
