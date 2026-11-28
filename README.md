@@ -9,6 +9,7 @@
 ![version](https://img.shields.io/badge/version-v2.0%20Pro-43E3C8?style=flat-square)
 ![license](https://img.shields.io/badge/license-GPL--3.0-orange?style=flat-square)
 ![webui](https://img.shields.io/badge/WebUI-offline%20%C2%B7%205%20pages-9B8CFF?style=flat-square)
+[![CI](https://github.com/HUIJUI-NEXT/OneClick-Hide-Pro/actions/workflows/ci.yml/badge.svg)](https://github.com/HUIJUI-NEXT/OneClick-Hide-Pro/actions/workflows/ci.yml)
 
 ---
 
